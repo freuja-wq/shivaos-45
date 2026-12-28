@@ -15,7 +15,7 @@
       rel="stylesheet"
     />
     <link rel="icon" type="image/jpeg" href="./shivaos-logo.jpg" />
-    <link rel="stylesheet" href="./style.css?v=45" />
+    <link rel="stylesheet" href="./style.css?v=45c" />
   </head>
   <body>
     <header class="topbar">
@@ -31,6 +31,7 @@
           <a href="#telecharger">Télécharger</a>
           <a href="#maintenance">Mises à jour</a>
           <a href="#journal">Journal</a>
+          <a href="#live">Live</a>
           <a data-link="discord" href="https://discord.gg/GcjZeYh77C" target="_blank" rel="noopener">Discord</a>
           <a data-link="repo" href="https://github.com/freuja-wq/shivaos-community" target="_blank" rel="noopener">GitHub</a>
           <a class="nav-cta" href="#telecharger">Installer</a>
@@ -363,6 +364,45 @@ systemctl reboot</pre>
           </div>
         </div>
       </section>
+      <section id="live" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">05 / Live</div>
+            <div>
+              <h2>Joueurs &amp; streams sur ShivaOS</h2>
+              <p>Opt-in communautaire en temps réel : <strong id="live-count">0</strong> joueur(s) actif(s) sur <code>shivaos.com</code>.</p>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="pane">
+              <span class="status-pill ready">Temps réel</span>
+              <h3>En ligne maintenant</h3>
+              <div id="live-players" class="live-list">
+                <p class="hint" style="margin-top: 0">Aucun joueur actif pour le moment. Sois le premier à apparaître !</p>
+              </div>
+            </div>
+
+            <div class="pane">
+              <span class="status-pill">Optionnel · Opt-in</span>
+              <h3>Afficher ton pseudo &amp; Twitch</h3>
+              <p>Lance ce petit script quand tu joues (désactivable en <code>Ctrl+C</code>, disparaît après 10 min) :</p>
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>bash</span>
+                  <button class="copy-btn" data-copy-target="cmd-live" type="button">COPIER</button>
+                </div>
+                <pre id="cmd-live">curl -fsSL https://shivaos.com/fedora/shivaos-live.sh -o shivaos-live.sh
+chmod +x shivaos-live.sh
+./shivaos-live.sh</pre>
+              </div>
+              <p class="hint">
+                Aucune donnée personnelle : uniquement pseudo, jeu saisi, chaîne Twitch (optionnelle) et version ShivaOS.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -378,6 +418,6 @@ systemctl reboot</pre>
       </div>
     </footer>
 
-    <script src="./app.js?v=45b"></script>
+    <script src="./app.js?v=45c"></script>
   </body>
 </html>

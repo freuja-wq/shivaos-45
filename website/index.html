@@ -15,7 +15,7 @@
       rel="stylesheet"
     />
     <link rel="icon" type="image/jpeg" href="./shivaos-logo.jpg" />
-    <link rel="stylesheet" href="./style.css?v=45d" />
+    <link rel="stylesheet" href="./style.css?v=45e" />
   </head>
   <body>
     <header class="topbar">
@@ -254,11 +254,11 @@
               <div class="kv-list">
                 <div class="kv">
                   <span class="kv-k">Taille</span>
-                  <span class="kv-v" data-cfg="isoSize">À définir</span>
+                  <span class="kv-v" data-cfg="isoSize">4,75 Go</span>
                 </div>
                 <div class="kv">
                   <span class="kv-k">SHA256</span>
-                  <span class="kv-v" data-cfg="isoSha256">À définir après génération de l'ISO</span>
+                  <span class="kv-v" data-cfg="isoSha256">e462d12745605d1767cfe531c915fe8df3525044820204c2ac0ae431585029fb</span>
                 </div>
                 <div class="kv">
                   <span class="kv-k">Maj</span>
@@ -271,18 +271,25 @@
             <div class="pane">
               <span class="status-pill ready">Disponible via bootc</span>
               <h3>Basculer vers ShivaOS <span data-cfg="version">45</span></h3>
-              <p>Pour tout système Fedora Atomic / ShivaOS 44 existant (garde ton <code>/home</code> et tes jeux) :</p>
+              <p>Choisis l’image adaptée à ton GPU (garde ton <code>/home</code> et tes jeux) :</p>
               <div class="cmd">
                 <div class="cmd-head">
-                  <span>bash</span>
+                  <span>AMD / Intel</span>
                   <button class="copy-btn" data-copy-target="cmd-install" type="button">COPIER</button>
                 </div>
                 <pre id="cmd-install">sudo bootc switch quay.io/freuja/shivaos:latest
 systemctl reboot</pre>
               </div>
+              <div class="cmd" style="margin-top: 0.75rem">
+                <div class="cmd-head">
+                  <span>NVIDIA (RTX 2000–5000)</span>
+                  <button class="copy-btn" data-copy-target="cmd-install-nv" type="button">COPIER</button>
+                </div>
+                <pre id="cmd-install-nv">sudo bootc switch quay.io/freuja/shivaos-nvidia:latest
+systemctl reboot</pre>
+              </div>
               <p class="hint">
-                Si tu es déjà sur <code>quay.io/freuja/shivaos:latest</code>, la mise à jour vers
-                ShivaOS 45 arrive automatiquement via <code>sudo bootc upgrade</code>.
+                Si tu es déjà sur une de ces images, les mises à jour arrivent automatiquement via <code>sudo bootc upgrade</code>.
               </p>
             </div>
           </div>
@@ -409,7 +416,7 @@ chmod +x shivaos-live.sh
 ./shivaos-live.sh</pre>
               </div>
               <p class="hint">
-                Aucune donnée personnelle : uniquement pseudo, jeu saisi, chaîne Twitch (optionnelle) et version ShivaOS.
+                Déjà intégré dans les nouvelles images ShivaOS 45 : tape simplement <code>shivaos-live</code>.
               </p>
             </div>
           </div>
@@ -430,6 +437,6 @@ chmod +x shivaos-live.sh
       </div>
     </footer>
 
-    <script src="./app.js?v=45d"></script>
+    <script src="./app.js?v=45e"></script>
   </body>
 </html>

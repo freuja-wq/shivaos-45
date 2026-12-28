@@ -413,7 +413,11 @@ class ShivaPortal(Gtk.Window):
 
         def worker():
             try:
-                with urllib.request.urlopen("https://shivaos.com/config.json", timeout=8) as resp:
+                req = urllib.request.Request(
+                    "https://shivaos.com/config.json",
+                    headers={"User-Agent": "ShivaOS-Portal/45"},
+                )
+                with urllib.request.urlopen(req, timeout=8) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 ver = data.get("version", "45")
                 upd = data.get("updatedAt", "—")

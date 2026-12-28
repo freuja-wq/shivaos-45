@@ -104,8 +104,35 @@ EOF
 RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
     && chmod +x /etc/skel/Desktop/ShivaOS-Discord.desktop
 
-# 7. Services utiles
+# 7. Services utiles & boot graphique garanti (KDE Plasma 6)
 RUN systemctl enable bluetooth.service fstrim.timer || true
+RUN systemctl set-default graphical.target || true
+RUN systemctl enable sddm.service || systemctl enable plasma-login-manager.service || true
+
+# Auto-application légère au 1er login KDE (Breeze Dark + fond d'écran ShivaOS 45)
+RUN mkdir -p /etc/skel/.config/autostart
+RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
+#!/usr/bin/env bash
+STAMP="${HOME}/.config/.shivaos-45-applied"
+[ -f "$STAMP" ] && exit 0
+if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+  plasma-apply-colorscheme BreezeDark || true
+fi
+if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -f /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg ]; then
+  plasma-apply-wallpaperimage /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg || true
+fi
+mkdir -p "${HOME}/.config"
+touch "$STAMP"
+EOF
+RUN chmod 0755 /usr/bin/shivaos-firstboot-kde
+RUN cat > /etc/skel/.config/autostart/shivaos-firstboot-kde.desktop <<'EOF'
+[Desktop Entry]
+Name=ShivaOS First Boot Setup
+Exec=/usr/bin/shivaos-firstboot-kde
+Type=Application
+Terminal=false
+OnlyShowIn=KDE;
+EOF
 
 # 8. Identité ShivaOS 45 dans /etc/os-release (ID=fedora conservé pour compatibilité)
 RUN sed -i \

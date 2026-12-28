@@ -133,8 +133,48 @@ function setupMobileNav() {
   });
 }
 
+async function loadLatestBuildDates() {
+  const base = "https://api.github.com/repos/freuja-wq/shivaos-45/actions/workflows";
+  const fmtDate = (iso) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  try {
+    const [bootcRes, isoRes] = await Promise.all([
+      fetch(`${base}/build-bootc.yml/runs?status=success&per_page=1`, { cache: "no-store" }),
+      fetch(`${base}/build-iso.yml/runs?status=success&per_page=1`, { cache: "no-store" }),
+    ]);
+
+    if (bootcRes.ok) {
+      const data = await bootcRes.json();
+      const run = data.workflow_runs && data.workflow_runs[0];
+      if (run && run.updated_at) {
+        const label = fmtDate(run.updated_at);
+        document.querySelectorAll("[data-cfg='updatedAt']").forEach((el) => {
+          el.textContent = label;
+        });
+      }
+    }
+
+    if (isoRes.ok) {
+      const data = await isoRes.json();
+      const run = data.workflow_runs && data.workflow_runs[0];
+      if (run && run.updated_at) {
+        const isoDateEl = document.getElementById("iso-updated-at");
+        if (isoDateEl) isoDateEl.textContent = fmtDate(run.updated_at);
+      }
+    }
+  } catch {
+    // Keep static config.json values if GitHub API is unreachable
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   loadSiteConfig();
+  loadLatestBuildDates();
   setupCopyButtons();
   setupMobileNav();
 });

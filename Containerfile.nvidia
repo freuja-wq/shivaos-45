@@ -1,0 +1,60 @@
+# ShivaOS 45 NVIDIA — Image immuable bootc basée sur Bazzite NVIDIA-Open (KDE Plasma 6)
+# Inclut déjà : NVIDIA-open signé (RTX 2000-5000), Steam, Lutris, Gamescope, GameMode,
+# MangoHud, Wine, manettes (xpadneo/xone/DualSense), codecs & optimisations gaming.
+
+FROM ghcr.io/ublue-os/bazzite-nvidia-open:stable
+
+ARG FEDORA_VER=45
+ARG EDITION="KDE Gaming NVIDIA"
+
+# 1. Commande ShivaOS Live intégrée (opt-in, détection auto du jeu)
+COPY scripts/shivaos-live.sh /usr/bin/shivaos-live
+RUN chmod 0755 /usr/bin/shivaos-live
+
+# 2. Optimisations système & configs ShivaOS 45
+COPY configs/99-gaming.conf /usr/lib/sysctl.d/99-shivaos-gaming.conf
+COPY configs/kcm-about-distrorc /etc/xdg/kcm-about-distrorc
+COPY configs/shivaos-logo.jpg /usr/share/pixmaps/shivaos-logo.jpg
+COPY configs/shivaos-wallpaper.jpg /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg
+
+# Configs par défaut pour les nouveaux profils (/etc/skel)
+RUN mkdir -p /etc/skel/.config/MangoHud /etc/skel/.config/fastfetch /etc/skel/.local/share/icons /etc/skel/Desktop
+COPY configs/MangoHud.conf /etc/skel/.config/MangoHud/MangoHud.conf
+COPY configs/fastfetch.jsonc /etc/skel/.config/fastfetch/config.jsonc
+COPY configs/shivaos-logo.jpg /etc/skel/.local/share/icons/shivaos-logo.jpg
+
+# 3. Raccourcis système + Discord sur le bureau des nouveaux profils
+RUN cat > /usr/share/applications/shivaos-install-battlenet.desktop <<'EOF'
+[Desktop Entry]
+Name=Installer Battle.net (Lutris)
+Comment=Lance l'installation officielle de Battle.net via Lutris
+Exec=lutris lutris:install/battlenet
+Icon=lutris
+Terminal=false
+Type=Application
+Categories=Game;
+EOF
+
+RUN cat > /usr/share/applications/shivaos-discord.desktop <<'EOF'
+[Desktop Entry]
+Name=ShivaOS Discord
+Comment=Rejoindre la communauté Discord ShivaOS
+Exec=xdg-open https://discord.gg/GcjZeYh77C
+Icon=internet-chat
+Terminal=false
+Type=Application
+Categories=Network;
+EOF
+
+RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
+    && chmod +x /etc/skel/Desktop/ShivaOS-Discord.desktop
+
+# 4. Identité ShivaOS 45 dans /etc/os-release (ID=fedora conservé pour compatibilité)
+RUN sed -i \
+      -e 's/^NAME=.*/NAME="ShivaOS"/' \
+      -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"ShivaOS ${FEDORA_VER} (${EDITION})\"/" \
+      -e 's|^HOME_URL=.*|HOME_URL="https://shivaos.com/"|' \
+      /etc/os-release
+
+# 5. Nettoyage
+RUN rm -rf /tmp/* /var/cache/* && ostree container commit || true

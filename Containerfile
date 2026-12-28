@@ -84,23 +84,40 @@ RUN cat > /usr/share/applications/shivaos-portal.desktop <<'EOF'
 Name=ShivaOS Portal
 Comment=Installer les apps gaming, Battle.net, kernel custom et mises à jour ShivaOS 45
 Exec=/usr/bin/shivaos-portal
-Icon=/usr/share/pixmaps/shivaos-logo.jpg
+Icon=shivaos-portal
 Terminal=false
 Type=Application
 Categories=System;Game;
 EOF
+RUN mkdir -p /usr/share/icons/hicolor/160x160/apps /usr/share/icons/hicolor/256x256/apps \
+    && cp /usr/share/pixmaps/shivaos-plymouth.png /usr/share/icons/hicolor/160x160/apps/shivaos-portal.png \
+    && cp /usr/share/pixmaps/shivaos-plymouth.png /usr/share/icons/hicolor/256x256/apps/shivaos-portal.png
 
 # Remplace Bazzite Portal (yafti_gtk) par ShivaOS Portal dans les pins par défaut
 RUN if [ -f /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js ]; then \
       sed -i 's/io\.github\.ublue_os\.yafti_gtk\.desktop/shivaos-portal.desktop/g' /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js; \
     fi
 
-# Supprimer les raccourcis Bazzite/Universal Blue (remplacés par ShivaOS Portal)
-RUN rm -f /usr/share/applications/*bazzite-portal*.desktop \
-          /usr/share/applications/*bazzite-updater*.desktop \
-          /usr/share/applications/*bazzite-documentation*.desktop \
-          /usr/share/applications/*discourse*.desktop \
-          /usr/share/applications/*yafti*.desktop
+# Supprimer complètement Bazzite Portal (yafti_gtk), bazzite-updater, docs & leur autostart
+RUN rm -rf /usr/share/applications/*bazzite-portal*.desktop \
+           /usr/share/applications/*bazzite-updater*.desktop \
+           /usr/share/applications/*bazzite-documentation*.desktop \
+           /usr/share/applications/*discourse*.desktop \
+           /usr/share/applications/*yafti*.desktop \
+           /etc/xdg/autostart/*announcement*.desktop \
+           /etc/xdg/autostart/*bazzite*.desktop \
+           /etc/xdg/autostart/*yafti*.desktop \
+           /etc/xdg/autostart/*fcitx*.desktop \
+           /etc/skel/.config/autostart/*bazzite* \
+           /etc/skel/.config/autostart/*yafti* \
+           /usr/lib/systemd/user/*yafti* \
+           /usr/lib/systemd/user/*bazzite-portal* \
+           /usr/lib/systemd/user/default.target.wants/*yafti* \
+           /usr/lib/systemd/user/graphical-session.target.wants/*yafti* \
+           /usr/share/yafti \
+           /usr/bin/yafti* \
+           /usr/bin/bazzite-portal* \
+           /usr/bin/bazzite-updater* 2>/dev/null || true
 
 RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
     && cp /usr/share/applications/shivaos-portal.desktop /etc/skel/Desktop/ShivaOS-Portal.desktop \

@@ -20,10 +20,14 @@ COPY configs/shivaos-logo.jpg /usr/share/pixmaps/shivaos-logo.jpg
 COPY configs/shivaos-plymouth.png /usr/share/pixmaps/shivaos-plymouth.png
 COPY configs/shivaos-wallpaper.jpg /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg
 
-# Remplace le logo Plymouth de boot par le logo S ShivaOS 45
+# Remplace le logo Plymouth de boot par le logo S ShivaOS 45 + régénère l'initramfs
 RUN for f in /usr/share/plymouth/themes/spinner/watermark.png /usr/share/plymouth/themes/bazzite/watermark.png; do \
       [ -f "$f" ] && cp /usr/share/pixmaps/shivaos-plymouth.png "$f" || true; \
-    done
+    done \
+    && KVER="$(ls /usr/lib/modules 2>/dev/null | sort -V | tail -n 1)" \
+    && if [ -n "$KVER" ] && command -v dracut >/dev/null 2>&1; then \
+         dracut --no-hostonly --kver "$KVER" --reproducible --zstd -f "/usr/lib/modules/${KVER}/initramfs.img" || true; \
+       fi
 
 # Configs par défaut pour les nouveaux profils (/etc/skel)
 RUN mkdir -p /etc/skel/.config/MangoHud /etc/skel/.config/fastfetch /etc/skel/.local/share/icons /etc/skel/Desktop
@@ -90,9 +94,9 @@ RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS
 RUN systemctl set-default graphical.target || true
 RUN systemctl enable plasmalogin.service || systemctl enable sddm.service || true
 
-# 4b. Nettoyage visuel Bazzite (annonces, fond d'écran, icônes Start/logo, splash KDE)
+# 4b. Nettoyage visuel Bazzite (annonces, fond d'écran, login plasmalogin, icônes Start/logo, splash KDE)
 RUN rm -f /etc/xdg/autostart/*announcement*.desktop /etc/xdg/autostart/*bazzite*.desktop /etc/xdg/autostart/*fcitx*.desktop 2>/dev/null || true
-RUN find /usr/share/wallpapers -iname "*bazzite*" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jxl" \) \
+RUN find /usr/share/wallpapers /usr/share/sddm /usr/share/plasmalogin -iname "*bazzite*" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jxl" \) \
       -exec sh -c 'cp /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg "$1"' _ {} \; 2>/dev/null || true
 RUN find /usr/share/icons /usr/share/plasma -iname "*bazzite*" -type f -name "*.png" \
       -exec sh -c 'cp /usr/share/pixmaps/shivaos-plymouth.png "$1"' _ {} \; 2>/dev/null || true
@@ -103,13 +107,19 @@ RUN find /usr/share/plasma/look-and-feel -path "*splash*" -type f -name "*.png" 
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-branded-v2"
+STAMP="${HOME}/.config/.shivaos-45-branded-v3"
 [ -f "$STAMP" ] && exit 0
 if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
   plasma-apply-colorscheme BreezeDark || true
 fi
 if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -f /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg ]; then
   plasma-apply-wallpaperimage /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg || true
+fi
+# Met à jour le raccourci Discord avec le logo S
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "${HOME}/Desktop")"
+if [ -d "$DESKTOP_DIR" ] && [ -f /usr/share/applications/shivaos-discord.desktop ]; then
+  cp /usr/share/applications/shivaos-discord.desktop "${DESKTOP_DIR}/ShivaOS-Discord.desktop" || true
+  chmod +x "${DESKTOP_DIR}/ShivaOS-Discord.desktop" || true
 fi
 # Remplace aussi l'icône du bouton Menu Démarrer (Kickoff) par le logo S ShivaOS
 if command -v qdbus6 >/dev/null 2>&1; then
@@ -118,6 +128,7 @@ if command -v qdbus6 >/dev/null 2>&1; then
       if (w.type === "org.kde.plasma.kickoff") {
         w.currentConfigGroup = ["General"];
         w.writeConfig("icon", "/usr/share/pixmaps/shivaos-plymouth.png");
+        w.reloadConfig();
       }
     }));
   ' >/dev/null 2>&1 || true

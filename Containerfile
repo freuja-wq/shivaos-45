@@ -216,6 +216,12 @@ if command -v qdbus6 >/dev/null 2>&1; then
 fi
 mkdir -p "${HOME}/.config"
 touch "$STAMP"
+# Ouvre ShivaOS Portal une seule fois au premier démarrage (navigateurs, gaming, streaming)
+PORTAL_STAMP="${HOME}/.config/.shivaos-portal-shown"
+if [ ! -f "$PORTAL_STAMP" ] && [ -x /usr/bin/shivaos-portal ]; then
+  touch "$PORTAL_STAMP"
+  nohup /usr/bin/shivaos-portal >/dev/null 2>&1 &
+fi
 EOF
 RUN chmod 0755 /usr/bin/shivaos-firstboot-kde
 RUN cat > /etc/xdg/autostart/shivaos-firstboot-kde.desktop <<'EOF'

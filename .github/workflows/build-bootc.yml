@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "Containerfile"
+      - "Containerfile.nvidia"
       - "configs/**"
       - "scripts/**"
       - ".github/workflows/build-bootc.yml"
@@ -28,10 +29,12 @@ jobs:
         include:
           - name: amd-intel
             image: freuja/shivaos
+            containerfile: ./Containerfile
             base: quay.io/fedora/fedora-kinoite:45
             edition: "KDE Gaming"
           - name: nvidia
             image: freuja/shivaos-nvidia
+            containerfile: ./Containerfile.nvidia
             base: ghcr.io/ublue-os/bazzite-nvidia-open:stable
             edition: "KDE Gaming NVIDIA"
 
@@ -50,7 +53,7 @@ jobs:
           image: ${{ matrix.image }}
           tags: ${{ env.FEDORA_VER }} latest
           containerfiles: |
-            ./Containerfile
+            ${{ matrix.containerfile }}
           build-args: |
             BASE_IMAGE=${{ matrix.base }}
             FEDORA_VER=${{ env.FEDORA_VER }}

@@ -181,6 +181,7 @@ class ShivaPortal(Gtk.Window):
         header.pack_start(title_box, True, True, 0)
 
         kver = Gtk.Label(label=f"Kernel {platform.release()}")
+        kver.set_valign(Gtk.Align.CENTER)
         kver.get_style_context().add_class("ver-pill")
         header.pack_end(kver, False, False, 0)
         root.pack_start(header, False, False, 0)
@@ -262,6 +263,12 @@ class ShivaPortal(Gtk.Window):
         self.status = Gtk.Label(label="Prêt.", xalign=0)
         self.status.get_style_context().add_class("status-label")
         footer.pack_start(self.status, True, True, 0)
+
+        self.autostart_flag = os.path.expanduser("~/.config/.shivaos-portal-autostart")
+        autostart_cb = Gtk.CheckButton(label="Ouvrir au démarrage")
+        autostart_cb.set_active(os.path.isfile(self.autostart_flag))
+        autostart_cb.connect("toggled", self.on_toggle_autostart)
+        footer.pack_end(autostart_cb, False, False, 6)
 
         for label, url in [
             ("Wiki", "https://shivaos.com/wiki.html"),
@@ -350,6 +357,19 @@ class ShivaPortal(Gtk.Window):
 
     def on_install_edge(self, _w):
         self.install_flatpak("com.microsoft.Edge", "Microsoft Edge")
+
+    def on_toggle_autostart(self, widget):
+        os.makedirs(os.path.dirname(self.autostart_flag), exist_ok=True)
+        if widget.get_active():
+            open(self.autostart_flag, "w").close()
+            self.set_status("ShivaOS Portal s'ouvrira au démarrage.")
+        else:
+            if os.path.isfile(self.autostart_flag):
+                os.remove(self.autostart_flag)
+            self.set_status("Ouverture automatique au démarrage désactivée.")
+
+    def on_toggle_unused_anchor(self):
+        pass
 
     def on_install_gaming(self, _w):
         cmd = [

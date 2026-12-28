@@ -139,7 +139,7 @@ STREAMING_FLATPAKS = [
 class ShivaPortal(Gtk.Window):
     def __init__(self):
         super().__init__(title="ShivaOS 45 — Portal")
-        self.set_default_size(820, 560)
+        self.set_default_size(820, 650)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_resizable(False)
 
@@ -218,6 +218,15 @@ class ShivaPortal(Gtk.Window):
                 [
                     ("Activer", "secondary", self.on_live_start),
                     ("Arrêter", "secondary", self.on_live_stop),
+                ],
+            ),
+            (
+                "Navigateurs web",
+                "Installe ton navigateur en 1 clic via Flathub (Firefox, Brave ou Chrome). Cedelia arrivera dès sa build Linux.",
+                [
+                    ("Firefox", "primary", self.on_install_firefox),
+                    ("Brave", "secondary", self.on_install_brave),
+                    ("Chrome", "secondary", self.on_install_chrome),
                 ],
             ),
             (
@@ -310,6 +319,23 @@ class ShivaPortal(Gtk.Window):
         dlg.destroy()
         if resp == Gtk.ResponseType.YES:
             subprocess.Popen(["systemctl", "reboot"])
+
+    def install_flatpak(self, app_id, label):
+        cmd = [
+            "bash", "-c",
+            f"flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
+            f"flatpak install -y flathub {app_id}",
+        ]
+        self.run_bg(f"Installation de {label}", cmd, f"{label} installé !", f"Erreur lors de l'installation de {label}.")
+
+    def on_install_firefox(self, _w):
+        self.install_flatpak("org.mozilla.firefox", "Firefox")
+
+    def on_install_brave(self, _w):
+        self.install_flatpak("com.brave.Browser", "Brave")
+
+    def on_install_chrome(self, _w):
+        self.install_flatpak("com.google.Chrome", "Chrome")
 
     def on_install_gaming(self, _w):
         cmd = [

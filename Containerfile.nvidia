@@ -137,7 +137,8 @@ EOF
 
 # 5. Suppression du branding terminal Bazzite & identité complète ShivaOS 45
 RUN rm -f /etc/profile.d/user-motd.sh /etc/profile.d/bazzite-neofetch.sh /etc/motd.d/boot-status || true
-RUN printf '\n  ShivaOS 45 — https://shivaos.com\n\n' > /etc/motd
+COPY scripts/shivaos-motd.sh /etc/profile.d/shivaos-motd.sh
+RUN chmod 0644 /etc/profile.d/shivaos-motd.sh && : > /etc/motd
 RUN sed -i \
       -e 's/^ID=.*/ID=fedora/' \
       -e 's/^NAME=.*/NAME="ShivaOS"/' \

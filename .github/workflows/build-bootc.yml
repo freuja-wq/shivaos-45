@@ -30,7 +30,7 @@ jobs:
           - name: amd-intel
             image: freuja/shivaos
             containerfile: ./Containerfile
-            base: quay.io/fedora/fedora-kinoite:45
+            base: ghcr.io/ublue-os/bazzite:stable
             edition: "KDE Gaming"
           - name: nvidia
             image: freuja/shivaos-nvidia

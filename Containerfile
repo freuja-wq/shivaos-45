@@ -7,10 +7,11 @@ FROM ghcr.io/ublue-os/bazzite:stable
 ARG FEDORA_VER=45
 ARG EDITION="KDE Gaming"
 
-# 1. Commandes ShivaOS intégrées (Live opt-in + Kernel Manager graphique)
+# 1. Commandes ShivaOS intégrées (Portal + Live opt-in + Kernel Manager graphique)
+COPY scripts/shivaos-portal.sh /usr/bin/shivaos-portal
 COPY scripts/shivaos-live.sh /usr/bin/shivaos-live
 COPY scripts/shivaos-kernel-gui.sh /usr/bin/shivaos-kernel-gui
-RUN chmod 0755 /usr/bin/shivaos-live /usr/bin/shivaos-kernel-gui
+RUN chmod 0755 /usr/bin/shivaos-portal /usr/bin/shivaos-live /usr/bin/shivaos-kernel-gui
 
 # 2. Optimisations système & configs ShivaOS 45
 COPY configs/99-gaming.conf /usr/lib/sysctl.d/99-shivaos-gaming.conf
@@ -63,6 +64,24 @@ Terminal=false
 Type=Application
 Categories=System;Settings;
 EOF
+
+RUN cat > /usr/share/applications/shivaos-portal.desktop <<'EOF'
+[Desktop Entry]
+Name=ShivaOS Portal
+Comment=Installer les apps gaming, Battle.net, kernel custom et mises à jour ShivaOS 45
+Exec=/usr/bin/shivaos-portal
+Icon=/usr/share/pixmaps/shivaos-logo.jpg
+Terminal=false
+Type=Application
+Categories=System;Game;
+EOF
+
+# Masquer les raccourcis Bazzite/Universal Blue dans le menu
+RUN for f in /usr/share/applications/*bazzite-portal*.desktop /usr/share/applications/*discourse*.desktop /usr/share/applications/*yafti*.desktop; do \
+      if [ -f "$f" ]; then \
+        grep -q '^NoDisplay=' "$f" && sed -i 's/^NoDisplay=.*/NoDisplay=true/' "$f" || echo 'NoDisplay=true' >> "$f"; \
+      fi; \
+    done
 
 RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
     && chmod +x /etc/skel/Desktop/ShivaOS-Discord.desktop

@@ -16,7 +16,13 @@ RUN chmod 0755 /usr/bin/shivaos-live /usr/bin/shivaos-kernel-gui
 COPY configs/99-gaming.conf /usr/lib/sysctl.d/99-shivaos-gaming.conf
 COPY configs/kcm-about-distrorc /etc/xdg/kcm-about-distrorc
 COPY configs/shivaos-logo.jpg /usr/share/pixmaps/shivaos-logo.jpg
+COPY configs/shivaos-plymouth.png /usr/share/pixmaps/shivaos-plymouth.png
 COPY configs/shivaos-wallpaper.jpg /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg
+
+# Remplace le logo Plymouth de boot par le logo S ShivaOS 45
+RUN for f in /usr/share/plymouth/themes/spinner/watermark.png /usr/share/plymouth/themes/bazzite/watermark.png; do \
+      [ -f "$f" ] && cp /usr/share/pixmaps/shivaos-plymouth.png "$f" || true; \
+    done
 
 # Configs par défaut pour les nouveaux profils (/etc/skel)
 RUN mkdir -p /etc/skel/.config/MangoHud /etc/skel/.config/fastfetch /etc/skel/.local/share/icons /etc/skel/Desktop
@@ -61,8 +67,9 @@ EOF
 RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
     && chmod +x /etc/skel/Desktop/ShivaOS-Discord.desktop
 
-# 4. Boot graphique garanti + auto-application légère au 1er login KDE (Breeze Dark + fond d'écran ShivaOS 45)
+# 4. Boot graphique garanti (plasmalogin / Fedora 45 KDE Plasma 6)
 RUN systemctl set-default graphical.target || true
+RUN systemctl enable plasmalogin.service || systemctl enable sddm.service || true
 RUN mkdir -p /etc/skel/.config/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
@@ -87,12 +94,18 @@ Terminal=false
 OnlyShowIn=KDE;
 EOF
 
-# 5. Identité ShivaOS 45 dans /etc/os-release (ID=fedora requis par bootc-image-builder et dnf)
+# 5. Suppression du branding terminal Bazzite & identité complète ShivaOS 45
+RUN rm -f /etc/profile.d/user-motd.sh /etc/profile.d/bazzite-neofetch.sh /etc/motd.d/boot-status || true
+RUN printf '\n  ShivaOS 45 — https://shivaos.com\n\n' > /etc/motd
 RUN sed -i \
       -e 's/^ID=.*/ID=fedora/' \
       -e 's/^NAME=.*/NAME="ShivaOS"/' \
       -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"ShivaOS ${FEDORA_VER} (${EDITION})\"/" \
+      -e 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="shivaos"/' \
+      -e 's/^LOGO=.*/LOGO=shivaos-logo/' \
       -e 's|^HOME_URL=.*|HOME_URL="https://shivaos.com/"|' \
+      -e 's|^SUPPORT_URL=.*|SUPPORT_URL="https://discord.gg/GcjZeYh77C"|' \
+      -e 's|^BUG_REPORT_URL=.*|BUG_REPORT_URL="https://github.com/freuja-wq/shivaos-45/issues"|' \
       /etc/os-release
 
 # 5. Nettoyage

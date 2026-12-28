@@ -6,7 +6,7 @@
     <title>ShivaOS — Fedora Gaming</title>
     <meta
       name="description"
-      content="ShivaOS 45 : distribution gaming immuable (bootc) basée sur Fedora 45 Kinoite KDE Plasma 6, noyau officiel Fedora, AMD et NVIDIA, manettes complètes et rollback atomique."
+      content="ShivaOS 45 : distribution gaming immuable (bootc) basée sur Fedora 45 KDE Plasma 6, AMD/Intel et NVIDIA, ShivaOS Portal, Kernel Manager (officiel ou CachyOS BORE), manettes complètes et rollback atomique."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,19 +44,19 @@
       <section class="hero">
         <div class="wrap hero-grid">
           <div>
-            <div class="eyebrow">Fedora <span data-cfg="fedoraVersion">45</span> Kinoite · Immuable · bootc</div>
+            <div class="eyebrow">Fedora <span data-cfg="fedoraVersion">45</span> KDE Plasma 6 · Immuable · bootc</div>
             <h1>Le Linux gaming qui ne se casse pas.</h1>
             <p class="hero-copy">
-              Reparti de zéro sur une image <strong>Fedora <span data-cfg="fedoraVersion">45</span> Kinoite (bootc)</strong> propre.
-              Système immuable, <strong>noyau officiel Fedora</strong>, pilotes <strong>AMD &amp; NVIDIA</strong>,
-              manettes complètes, rollback atomique et passage <strong>44 → 45</strong> transparent.
+              Une image <strong>Fedora <span data-cfg="fedoraVersion">45</span> KDE Plasma 6 (bootc)</strong> propre et prête à jouer.
+              Système immuable, pilotes <strong>AMD, Intel &amp; NVIDIA</strong>, <strong>ShivaOS Portal</strong> en 1 clic,
+              <strong>Kernel Manager</strong> (officiel ou CachyOS BORE), manettes complètes et rollback atomique.
             </p>
             <div class="hero-actions">
               <a class="btn btn-accent" href="#telecharger">Passer à ShivaOS <span data-cfg="version">45</span></a>
               <a class="text-link" href="#paquets">Voir la liste exacte des paquets →</a>
             </div>
             <div class="hero-meta">
-              <span>BASE : FEDORA <span data-cfg="fedoraVersion">45</span> KINOITE</span>
+              <span>BASE : FEDORA <span data-cfg="fedoraVersion">45</span> KDE</span>
               <span>IMAGE : QUAY.IO/FREUJA/SHIVAOS</span>
               <span>ROLLBACK : BOOTC / OSTREE</span>
             </div>
@@ -70,8 +70,8 @@
             <pre class="term-body"><span class="term-prompt">$</span> fastfetch
 <span class="term-key">ShivaOS <span data-cfg="version">45</span></span>
 -------------------------
-<span class="term-key">OS      :</span> ShivaOS <span data-cfg="version">45</span> (Kinoite bootc)
-<span class="term-key">Kernel  :</span> Official Fedora Kernel
+<span class="term-key">OS      :</span> ShivaOS <span data-cfg="version">45</span> (KDE Gaming bootc)
+<span class="term-key">Kernel  :</span> Officiel / CachyOS BORE
 <span class="term-key">GPU     :</span> AMD / Intel / NVIDIA
 <span class="term-key">Pads    :</span> xpadneo · xone · dualsensectl
 <span class="term-key">Image   :</span> quay.io/freuja/shivaos:latest
@@ -88,11 +88,11 @@
         <div class="wrap spec-grid">
           <div class="spec-item">
             <div class="spec-label">Architecture</div>
-            <div class="spec-val">Fedora <span data-cfg="fedoraVersion">45</span> Kinoite (bootc)</div>
+            <div class="spec-val">Fedora <span data-cfg="fedoraVersion">45</span> KDE (bootc)</div>
           </div>
           <div class="spec-item">
             <div class="spec-label">Noyau</div>
-            <div class="spec-val">Officiel Fedora</div>
+            <div class="spec-val">Officiel / CachyOS BORE</div>
           </div>
           <div class="spec-item">
             <div class="spec-label">Cartes graphiques</div>
@@ -119,23 +119,19 @@
             <div class="index-row">
               <div class="index-cat">
                 Launchers &amp; Jeux
-                <span>RPM Fusion + Flathub</span>
+                <span>Préinstallé</span>
               </div>
               <div>
                 <p class="index-desc">
-                  Steam natif, Lutris avec raccourci d’installation 1 clic pour Battle.net,
-                  Heroic pour Epic/GOG/Amazon, Bottles pour les préfixes isolés et ProtonUp-Qt pour GE-Proton.
+                  Steam natif, Lutris avec raccourci d’installation 1 clic pour Battle.net, Gamescope, GameMode,
+                  MangoHud, Wine et Winetricks prêts dès le premier démarrage.
                 </p>
                 <div class="pkg-row">
                   <span class="pkg">steam</span>
                   <span class="pkg">lutris</span>
-                  <span class="pkg">heroic</span>
-                  <span class="pkg">bottles</span>
-                  <span class="pkg">protonup-qt</span>
                   <span class="pkg">gamescope</span>
                   <span class="pkg">gamemode</span>
                   <span class="pkg">mangohud</span>
-                  <span class="pkg">goverlay</span>
                   <span class="pkg">wine</span>
                   <span class="pkg">winetricks</span>
                 </div>
@@ -145,19 +141,18 @@
             <div class="index-row">
               <div class="index-cat">
                 Pilotes GPU
-                <span>Détection lspci</span>
+                <span>AMD · Intel · NVIDIA</span>
               </div>
               <div>
                 <p class="index-desc">
-                  Détection automatique au lancement : Vulkan/Mesa 64 &amp; 32 bits, décodage vidéo VA-API freeworld
-                  sur AMD, ou pilote propriétaire <code>akmod-nvidia</code> + CUDA sur NVIDIA.
+                  Deux images dédiées : pile Vulkan/Mesa 64 &amp; 32 bits avec décodage vidéo VA-API sur AMD/Intel,
+                  ou pilotes <code>nvidia-open</code> signés (RTX 2000–5000) sur l’image NVIDIA.
                 </p>
                 <div class="pkg-row">
                   <span class="pkg">mesa-vulkan-drivers</span>
                   <span class="pkg">vulkan-tools</span>
                   <span class="pkg">mesa-va-drivers-freeworld</span>
-                  <span class="pkg">akmod-nvidia</span>
-                  <span class="pkg">nvidia-vaapi-driver</span>
+                  <span class="pkg">nvidia-open</span>
                   <span class="pkg">ffmpeg</span>
                 </div>
               </div>
@@ -170,42 +165,41 @@
               </div>
               <div>
                 <p class="index-desc">
-                  Règles udev Steam pour DualSense, DualShock 4, Switch Pro et Xbox. Pilotes avancés pour
-                  manettes Xbox Bluetooth, dongle USB Xbox, DualSense, RGB et souris gaming.
+                  Règles udev Steam pour DualSense, DualShock 4, Switch Pro et Xbox. Pilotes intégrés pour
+                  manettes Xbox Bluetooth, dongle USB Xbox et DualSense.
                 </p>
                 <div class="pkg-row">
                   <span class="pkg">steam-devices</span>
                   <span class="pkg">xpadneo</span>
                   <span class="pkg">xone</span>
                   <span class="pkg">dualsensectl</span>
-                  <span class="pkg">openrgb</span>
-                  <span class="pkg">piper</span>
-                  <span class="pkg">solaar</span>
                   <span class="pkg">bluez</span>
-                  <span class="pkg">evtest</span>
                 </div>
               </div>
             </div>
 
             <div class="index-row">
               <div class="index-cat">
-                Émulation &amp; Communauté
-                <span>Flatpak</span>
+                Gaming &amp; Streaming
+                <span>1 clic · ShivaOS Portal</span>
               </div>
               <div>
                 <p class="index-desc">
-                  Émulation rétro, client Discord optimisé Wayland, enregistrement/streaming, Minecraft
-                  et monitoring système dans le terminal.
+                  Installables sans terminal via <strong>ShivaOS Portal</strong> (Flatpak Flathub) ou depuis
+                  le store graphique <strong>Bazaar</strong> inclus : launchers additionnels, émulation, Discord Wayland et streaming.
                 </p>
                 <div class="pkg-row">
+                  <span class="pkg">Heroic</span>
+                  <span class="pkg">Bottles</span>
+                  <span class="pkg">ProtonUp-Qt</span>
                   <span class="pkg">RetroArch</span>
                   <span class="pkg">Vesktop</span>
                   <span class="pkg">OBS Studio</span>
                   <span class="pkg">Prism Launcher</span>
-                  <span class="pkg">distrobox</span>
-                  <span class="pkg">btop</span>
-                  <span class="pkg">nvtop</span>
-                  <span class="pkg">fastfetch</span>
+                  <span class="pkg">Moonlight</span>
+                  <span class="pkg">Chiaki-ng</span>
+                  <span class="pkg">Chatterino</span>
+                  <span class="pkg">Bazaar</span>
                 </div>
               </div>
             </div>
@@ -213,17 +207,23 @@
             <div class="index-row">
               <div class="index-cat">
                 Système &amp; Rollback
-                <span>Btrfs + sysctl</span>
+                <span>bootc / OSTree</span>
               </div>
               <div>
                 <p class="index-desc">
-                  Snapshots automatiques avant et après chaque mise à jour <code>dnf</code>,
-                  entrées ajoutées au menu GRUB, TRIM SSD et réglages réseau/mémoire gaming.
+                  Mises à jour atomiques et rollback instantané au redémarrage via <code>bootc</code> / OSTree,
+                  outils graphiques ShivaOS, monitoring terminal et optimisations réseau/mémoire gaming.
                 </p>
                 <div class="pkg-row">
-                  <span class="pkg">snapper</span>
-                  <span class="pkg">python3-dnf-plugin-snapper</span>
-                  <span class="pkg">grub-btrfs</span>
+                  <span class="pkg">bootc upgrade</span>
+                  <span class="pkg">bootc rollback</span>
+                  <span class="pkg">ShivaOS Portal</span>
+                  <span class="pkg">Kernel Manager</span>
+                  <span class="pkg">ShivaOS Live</span>
+                  <span class="pkg">distrobox</span>
+                  <span class="pkg">btop</span>
+                  <span class="pkg">nvtop</span>
+                  <span class="pkg">fastfetch</span>
                   <span class="pkg">TCP BBR</span>
                   <span class="pkg">vm.max_map_count</span>
                   <span class="pkg">Breeze Dark</span>
@@ -251,7 +251,7 @@
             <div class="pane">
               <span id="iso-status" class="status-pill">Bientôt disponible</span>
               <h3>Image ISO ShivaOS <span data-cfg="version">45</span></h3>
-              <p>Fedora <span data-cfg="fedoraVersion">45</span> KDE Plasma · amd64 · UEFI · Noyau officiel.</p>
+              <p>Fedora <span data-cfg="fedoraVersion">45</span> KDE Plasma 6 · amd64 · UEFI · Officiel / CachyOS BORE.</p>
               <div class="kv-list">
                 <div class="kv">
                   <span class="kv-k">Taille</span>
@@ -352,9 +352,9 @@ systemctl reboot</pre>
               </div>
               <div>
                 <p class="index-desc">
-                  Passage à Fedora 45 Kinoite (bootc), noyau officiel Fedora, nouveau logo S,
-                  fond d’écran 16:9, stack gaming &amp; manettes complète, branding persistant et
-                  notifications Discord automatiques.
+                  Passage à Fedora 45 KDE Plasma 6 (<code>bootc</code> immuable), deux images (AMD/Intel &amp; NVIDIA-open),
+                  <strong>ShivaOS Portal</strong> (Gaming, Streaming, Battle.net), <strong>Kernel Manager</strong>
+                  (officiel ou CachyOS BORE), nouveau logo S, fond d’écran 16:9 et notifications Discord automatiques.
                 </p>
               </div>
             </div>

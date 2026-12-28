@@ -181,7 +181,18 @@ RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xd
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-branded-v5"
+STAMP="${HOME}/.config/.shivaos-45-branded-v6"
+# Ouvre ShivaOS Portal au 1er démarrage (et ensuite si la case "Ouvrir au démarrage" est cochée)
+PORTAL_STAMP="${HOME}/.config/.shivaos-portal-shown"
+PORTAL_AUTO="${HOME}/.config/.shivaos-portal-autostart"
+if [ -x /usr/bin/shivaos-portal ]; then
+  if [ ! -f "$PORTAL_STAMP" ]; then
+    touch "$PORTAL_STAMP"
+    nohup /usr/bin/shivaos-portal >/dev/null 2>&1 &
+  elif [ -f "$PORTAL_AUTO" ]; then
+    nohup /usr/bin/shivaos-portal >/dev/null 2>&1 &
+  fi
+fi
 [ -f "$STAMP" ] && exit 0
 if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
   plasma-apply-colorscheme BreezeDark || true
@@ -198,17 +209,20 @@ fi
 # Remplace aussi l'icône du bouton Menu Démarrer (Kickoff) par le logo S ShivaOS et remplace les pins Bazzite Portal
 if command -v qdbus6 >/dev/null 2>&1; then
   qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+    const fixList = (v) => {
+      const arr = Array.isArray(v) ? v : (typeof v === "string" ? v.split(",") : []);
+      return arr.filter(Boolean).map(x => x.replace(/io\.github\.ublue_os\.yafti_gtk\.desktop/g, "shivaos-portal.desktop"));
+    };
     panels().forEach(p => p.widgets().forEach(w => {
       if (w.type === "org.kde.plasma.kickoff") {
         w.currentConfigGroup = ["General"];
         w.writeConfig("icon", "/usr/share/pixmaps/shivaos-plymouth.png");
-        w.writeConfig("favorites", w.readConfig("favorites", []).map(x => x.replace("io.github.ublue_os.yafti_gtk.desktop", "shivaos-portal.desktop")));
+        w.writeConfig("favorites", fixList(w.readConfig("favorites", "")));
         w.reloadConfig();
       }
       if (w.type === "org.kde.plasma.icontasks") {
         w.currentConfigGroup = ["General"];
-        const l = w.readConfig("launchers", []);
-        w.writeConfig("launchers", l.map(x => x.replace("io.github.ublue_os.yafti_gtk.desktop", "shivaos-portal.desktop")));
+        w.writeConfig("launchers", fixList(w.readConfig("launchers", "")));
         w.reloadConfig();
       }
     }));
@@ -216,12 +230,6 @@ if command -v qdbus6 >/dev/null 2>&1; then
 fi
 mkdir -p "${HOME}/.config"
 touch "$STAMP"
-# Ouvre ShivaOS Portal une seule fois au premier démarrage (navigateurs, gaming, streaming)
-PORTAL_STAMP="${HOME}/.config/.shivaos-portal-shown"
-if [ ! -f "$PORTAL_STAMP" ] && [ -x /usr/bin/shivaos-portal ]; then
-  touch "$PORTAL_STAMP"
-  nohup /usr/bin/shivaos-portal >/dev/null 2>&1 &
-fi
 EOF
 RUN chmod 0755 /usr/bin/shivaos-firstboot-kde
 RUN cat > /etc/xdg/autostart/shivaos-firstboot-kde.desktop <<'EOF'

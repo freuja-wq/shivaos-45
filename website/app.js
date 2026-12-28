@@ -45,9 +45,35 @@ async function loadSiteConfig() {
     if (cfg.facebookUrl) {
       document.querySelectorAll("[data-link='facebook']").forEach((a) => (a.href = cfg.facebookUrl));
     }
+
+    const logEl = document.getElementById("changelog-list");
+    if (logEl && Array.isArray(cfg.changelog) && cfg.changelog.length > 0) {
+      logEl.innerHTML = cfg.changelog
+        .map(
+          (entry) => `
+          <div class="index-row">
+            <div class="index-cat">
+              ${escapeHtml(entry.version || "")}
+              <span>${escapeHtml(entry.date || "")}${entry.tag ? " · " + escapeHtml(entry.tag) : ""}</span>
+            </div>
+            <div>
+              <p class="index-desc">${escapeHtml(entry.notes || "")}</p>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
   } catch {
     // Fallback to static HTML defaults when opened via file://
   }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 function copyTextFallback(text) {

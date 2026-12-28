@@ -15,7 +15,7 @@
       rel="stylesheet"
     />
     <link rel="icon" type="image/jpeg" href="./shivaos-logo.jpg" />
-    <link rel="stylesheet" href="./style.css?v=45c" />
+    <link rel="stylesheet" href="./style.css?v=45d" />
   </head>
   <body>
     <header class="topbar">
@@ -381,6 +381,18 @@ systemctl reboot</pre>
               <div id="live-players" class="live-list">
                 <p class="hint" style="margin-top: 0">Aucun joueur actif pour le moment. Sois le premier à apparaître !</p>
               </div>
+              <div id="live-player-wrap" class="live-player-wrap" hidden>
+                <div class="live-player-bar">
+                  <span id="live-player-label">LIVE</span>
+                  <button id="live-player-close" class="copy-btn" type="button">FERMER</button>
+                </div>
+                <iframe
+                  id="live-player-frame"
+                  class="live-player-frame"
+                  title="Lecteur Twitch ShivaOS"
+                  allowfullscreen
+                ></iframe>
+              </div>
             </div>
 
             <div class="pane">
@@ -418,6 +430,6 @@ chmod +x shivaos-live.sh
       </div>
     </footer>
 
-    <script src="./app.js?v=45c"></script>
+    <script src="./app.js?v=45d"></script>
   </body>
 </html>

@@ -9,7 +9,7 @@ ARG EDITION="KDE Gaming"
 
 # 1. Dépendance GTK3 pour ShivaOS Portal (vérifiée au build) + commandes ShivaOS
 RUN dnf install -y python3-gobject gtk3 \
-    && python3 -c 'import gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk; print("GTK3 OK")' \
+    && python3 -c 'import gi; gi.require_version("Gtk","3.0"); gi.require_version("Gdk","3.0"); from gi.repository import Gdk,GdkPixbuf,GLib,Gtk; print("GTK3+GDK3 OK")' \
     && dnf clean all
 COPY scripts/shivaos-portal.sh /usr/bin/shivaos-portal
 COPY scripts/shivaos-live.sh /usr/bin/shivaos-live
@@ -82,6 +82,11 @@ Terminal=false
 Type=Application
 Categories=System;Game;
 EOF
+
+# Remplace Bazzite Portal (yafti_gtk) par ShivaOS Portal dans les pins par défaut
+RUN if [ -f /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js ]; then \
+      sed -i 's/io\.github\.ublue_os\.yafti_gtk\.desktop/shivaos-portal.desktop/g' /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js; \
+    fi
 
 # Masquer les raccourcis Bazzite/Universal Blue dans le menu
 RUN for f in /usr/share/applications/*bazzite-portal*.desktop /usr/share/applications/*discourse*.desktop /usr/share/applications/*yafti*.desktop; do \
@@ -176,7 +181,7 @@ RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xd
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-branded-v4"
+STAMP="${HOME}/.config/.shivaos-45-branded-v5"
 [ -f "$STAMP" ] && exit 0
 if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
   plasma-apply-colorscheme BreezeDark || true
@@ -190,13 +195,20 @@ if [ -d "$DESKTOP_DIR" ] && [ -f /usr/share/applications/shivaos-discord.desktop
   cp /usr/share/applications/shivaos-discord.desktop "${DESKTOP_DIR}/ShivaOS-Discord.desktop" || true
   chmod +x "${DESKTOP_DIR}/ShivaOS-Discord.desktop" || true
 fi
-# Remplace aussi l'icône du bouton Menu Démarrer (Kickoff) par le logo S ShivaOS
+# Remplace aussi l'icône du bouton Menu Démarrer (Kickoff) par le logo S ShivaOS et remplace les pins Bazzite Portal
 if command -v qdbus6 >/dev/null 2>&1; then
   qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
     panels().forEach(p => p.widgets().forEach(w => {
       if (w.type === "org.kde.plasma.kickoff") {
         w.currentConfigGroup = ["General"];
         w.writeConfig("icon", "/usr/share/pixmaps/shivaos-plymouth.png");
+        w.writeConfig("favorites", w.readConfig("favorites", []).map(x => x.replace("io.github.ublue_os.yafti_gtk.desktop", "shivaos-portal.desktop")));
+        w.reloadConfig();
+      }
+      if (w.type === "org.kde.plasma.icontasks") {
+        w.currentConfigGroup = ["General"];
+        const l = w.readConfig("launchers", []);
+        w.writeConfig("launchers", l.map(x => x.replace("io.github.ublue_os.yafti_gtk.desktop", "shivaos-portal.desktop")));
         w.reloadConfig();
       }
     }));
@@ -225,10 +237,12 @@ RUN cat > /etc/systemd/system/shivaos-grub-brand.service <<'EOF'
 [Unit]
 Description=Renomme les entrees GRUB en ShivaOS 45
 ConditionPathExists=/boot/loader/entries
+After=local-fs.target
+Before=multi-user.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c "sed -i 's/^title Bazzite/title ShivaOS 45/' /boot/loader/entries/*.conf 2>/dev/null || true"
+ExecStart=/bin/sh -c "sed -i -E 's/^title[[:space:]]+Bazzite.*/title ShivaOS 45/I' /boot/loader/entries/*.conf 2>/dev/null || true"
 
 [Install]
 WantedBy=multi-user.target

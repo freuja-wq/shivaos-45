@@ -27,8 +27,14 @@ async function loadSiteConfig() {
         isoStatusEl.textContent = "Disponible";
         isoStatusEl.classList.add("ready");
         isoBtn.href = cfg.isoUrl;
-        isoBtn.textContent = `Télécharger ShivaOS ${cfg.version} ISO`;
+        isoBtn.textContent = `Télécharger ShivaOS ${cfg.version} (AMD/Intel)`;
         isoBtn.removeAttribute("aria-disabled");
+        const nvBtn = document.getElementById("iso-nvidia-btn");
+        if (nvBtn && cfg.isoNvidiaUrl && cfg.isoNvidiaUrl.trim() !== "") {
+          nvBtn.href = cfg.isoNvidiaUrl;
+          nvBtn.textContent = `Télécharger ShivaOS ${cfg.version} (NVIDIA)`;
+          nvBtn.hidden = false;
+        }
       } else {
         isoStatusEl.textContent = cfg.isoStatus || "Bientôt disponible";
         isoBtn.href = "#telecharger";

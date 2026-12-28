@@ -96,7 +96,8 @@ RUN for f in /usr/share/applications/*bazzite-portal*.desktop /usr/share/applica
     done
 
 RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
-    && chmod +x /etc/skel/Desktop/ShivaOS-Discord.desktop
+    && cp /usr/share/applications/shivaos-portal.desktop /etc/skel/Desktop/ShivaOS-Portal.desktop \
+    && chmod +x /etc/skel/Desktop/ShivaOS-Discord.desktop /etc/skel/Desktop/ShivaOS-Portal.desktop
 
 # 4. Boot graphique garanti (plasmalogin / Fedora 45 KDE Plasma 6)
 RUN systemctl set-default graphical.target || true
@@ -181,7 +182,7 @@ RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xd
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-branded-v6"
+STAMP="${HOME}/.config/.shivaos-45-branded-v7"
 # Ouvre ShivaOS Portal au 1er démarrage (et ensuite si la case "Ouvrir au démarrage" est cochée)
 PORTAL_STAMP="${HOME}/.config/.shivaos-portal-shown"
 PORTAL_AUTO="${HOME}/.config/.shivaos-portal-autostart"
@@ -200,11 +201,11 @@ fi
 if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -f /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg ]; then
   plasma-apply-wallpaperimage /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg || true
 fi
-# Met à jour le raccourci Discord avec le logo S
+# Met à jour le raccourci Discord et ajoute ShivaOS Portal sur le bureau
 DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "${HOME}/Desktop")"
-if [ -d "$DESKTOP_DIR" ] && [ -f /usr/share/applications/shivaos-discord.desktop ]; then
-  cp /usr/share/applications/shivaos-discord.desktop "${DESKTOP_DIR}/ShivaOS-Discord.desktop" || true
-  chmod +x "${DESKTOP_DIR}/ShivaOS-Discord.desktop" || true
+if [ -d "$DESKTOP_DIR" ]; then
+  [ -f /usr/share/applications/shivaos-discord.desktop ] && cp /usr/share/applications/shivaos-discord.desktop "${DESKTOP_DIR}/ShivaOS-Discord.desktop" && chmod +x "${DESKTOP_DIR}/ShivaOS-Discord.desktop" || true
+  [ -f /usr/share/applications/shivaos-portal.desktop ] && cp /usr/share/applications/shivaos-portal.desktop "${DESKTOP_DIR}/ShivaOS-Portal.desktop" && chmod +x "${DESKTOP_DIR}/ShivaOS-Portal.desktop" || true
 fi
 # Remplace aussi l'icône du bouton Menu Démarrer (Kickoff) par le logo S ShivaOS et remplace les pins Bazzite Portal
 if command -v qdbus6 >/dev/null 2>&1; then
@@ -256,7 +257,7 @@ Before=multi-user.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c "sed -i -E 's/^title[[:space:]]+Bazzite.*/title ShivaOS 45/I' /boot/loader/entries/*.conf 2>/dev/null || true"
+ExecStart=/bin/sh -c "mount -o remount,rw /boot && sed -i -E 's/^title[[:space:]]+Bazzite/title ShivaOS 45/I' /boot/loader/entries/*.conf && mount -o remount,ro /boot"
 
 [Install]
 WantedBy=multi-user.target

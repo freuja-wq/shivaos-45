@@ -75,7 +75,7 @@ jobs:
           registry: ${{ env.REGISTRY }}
 
       - name: Notify Discord (#annonces)
-        if: always() && env.DISCORD_WEBHOOK_URL != ''
+        if: success() && env.DISCORD_WEBHOOK_URL != ''
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           JOB_STATUS: ${{ job.status }}

@@ -195,6 +195,13 @@ class ShivaPortal(Gtk.Window):
         kver.set_valign(Gtk.Align.CENTER)
         kver.get_style_context().add_class("ver-pill")
         header.pack_end(kver, False, False, 0)
+
+        acct_btn = Gtk.Button(label=self.get_account_label())
+        acct_btn.set_valign(Gtk.Align.CENTER)
+        acct_btn.get_style_context().add_class("btn-secondary")
+        acct_btn.connect("clicked", self.on_account_dialog)
+        header.pack_end(acct_btn, False, False, 0)
+        self.acct_btn = acct_btn
         root.pack_start(header, False, False, 0)
 
         # Grid content
@@ -282,6 +289,7 @@ class ShivaPortal(Gtk.Window):
         footer.pack_end(autostart_cb, False, False, 6)
 
         for label, url in [
+            ("Forum", "https://shivaos.com/forum/"),
             ("Wiki", "https://shivaos.com/wiki.html"),
             ("Discord", "https://discord.gg/GcjZeYh77C"),
             ("shivaos.com", "https://shivaos.com"),
@@ -496,10 +504,158 @@ class ShivaPortal(Gtk.Window):
     def on_rollback(self, _w):
         self.run_bg("Rollback en cours", ["pkexec", "bootc", "rollback"], "Rollback prêt !", "Rollback impossible.", True)
 
+    def get_account_label(self):
+        cfg_path = os.path.expanduser("~/.config/shivaos-account.json")
+        if os.path.isfile(cfg_path):
+            try:
+                with open(cfg_path, "r", encoding="utf-8") as f:
+                    u = json.load(f).get("username", "")
+                if u:
+                    return f"@{u}"
+            except Exception:
+                pass
+        return "Mon compte"
+
+    def on_account_dialog(self, _w):
+        cfg_path = os.path.expanduser("~/.config/shivaos-account.json")
+        connected = None
+        if os.path.isfile(cfg_path):
+            try:
+                with open(cfg_path, "r", encoding="utf-8") as f:
+                    connected = json.load(f)
+            except Exception:
+                connected = None
+
+        dlg = Gtk.Dialog(title="Compte ShivaOS 45", transient_for=self, flags=0)
+        dlg.set_default_size(420, 260)
+        box = dlg.get_content_area()
+        box.set_spacing(10)
+        box.set_margin_top(16)
+        box.set_margin_bottom(14)
+        box.set_margin_start(18)
+        box.set_margin_end(18)
+
+        if connected and connected.get("token"):
+            info = Gtk.Label(
+                label=f"Connecté en tant que @{connected.get('username', '?')}\n"
+                      f"Ton avatar forum est synchronisé automatiquement\n"
+                      f"(écran de login, menu Démarrer & ShivaOS Live).",
+                xalign=0,
+            )
+            box.pack_start(info, False, False, 0)
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            btn_sync = Gtk.Button(label="Synchroniser maintenant")
+            btn_sync.get_style_context().add_class("btn-primary")
+            btn_web = Gtk.Button(label="Ouvrir mon profil")
+            btn_web.get_style_context().add_class("btn-secondary")
+            btn_out = Gtk.Button(label="Déconnecter")
+            btn_out.get_style_context().add_class("btn-secondary")
+
+            def do_sync(_b):
+                subprocess.Popen(["/usr/bin/shivaos-account-sync"])
+                self.set_status("Synchronisation de l'avatar lancée.")
+                dlg.destroy()
+
+            def do_out(_b):
+                try:
+                    os.remove(cfg_path)
+                except Exception:
+                    pass
+                self.acct_btn.set_label("Mon compte")
+                self.set_status("Compte ShivaOS déconnecté.")
+                dlg.destroy()
+
+            btn_sync.connect("clicked", do_sync)
+            btn_web.connect("clicked", lambda _b: subprocess.Popen(["xdg-open", "https://shivaos.com/forum/profile.php"]))
+            btn_out.connect("clicked", do_out)
+            row.pack_start(btn_sync, False, False, 0)
+            row.pack_start(btn_web, False, False, 0)
+            row.pack_start(btn_out, False, False, 0)
+            box.pack_start(row, False, False, 4)
+        else:
+            lbl = Gtk.Label(
+                label="Connecte ton compte shivaos.com/forum pour synchroniser\nton pseudo et ton avatar sur tout l'OS (aucun mot de passe stocké).",
+                xalign=0,
+            )
+            box.pack_start(lbl, False, False, 0)
+            e_user = Gtk.Entry()
+            e_user.set_placeholder_text("Pseudo ou e-mail")
+            e_pass = Gtk.Entry()
+            e_pass.set_placeholder_text("Mot de passe")
+            e_pass.set_visibility(False)
+            box.pack_start(e_user, False, False, 0)
+            box.pack_start(e_pass, False, False, 0)
+            msg_lbl = Gtk.Label(label="", xalign=0)
+            box.pack_start(msg_lbl, False, False, 0)
+
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            btn_login = Gtk.Button(label="Se connecter")
+            btn_login.get_style_context().add_class("btn-primary")
+            btn_reg = Gtk.Button(label="Créer un compte")
+            btn_reg.get_style_context().add_class("btn-secondary")
+
+            def do_login(_b):
+                payload = json.dumps({
+                    "username": e_user.get_text().strip(),
+                    "password": e_pass.get_text(),
+                    "label": "ShivaOS 45 Portal",
+                }).encode("utf-8")
+                req = urllib.request.Request(
+                    "https://shivaos.com/forum/api.php?action=login",
+                    data=payload,
+                    headers={"Content-Type": "application/json", "User-Agent": "ShivaOS-Portal/45"},
+                    method="POST",
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=10) as resp:
+                        res = json.loads(resp.read().decode("utf-8"))
+                    if res.get("ok") and res.get("token"):
+                        os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
+                        with open(cfg_path, "w", encoding="utf-8") as f:
+                            json.dump({
+                                "token": res["token"],
+                                "username": res["user"]["username"],
+                                "avatar_hash": "",
+                            }, f, indent=2)
+                        os.chmod(cfg_path, 0o600)
+                        self.acct_btn.set_label(f"@{res['user']['username']}")
+                        subprocess.Popen(["/usr/bin/shivaos-account-sync"])
+                        self.set_status(f"Connecté (@{res['user']['username']}) — avatar synchronisé !")
+                        dlg.destroy()
+                    else:
+                        msg_lbl.set_text(res.get("error", "Connexion refusée."))
+                except Exception:
+                    msg_lbl.set_text("Identifiants invalides ou serveur injoignable.")
+
+            btn_login.connect("clicked", do_login)
+            btn_reg.connect("clicked", lambda _b: subprocess.Popen(["xdg-open", "https://shivaos.com/forum/auth.php?action=register"]))
+            row.pack_start(btn_login, False, False, 0)
+            row.pack_start(btn_reg, False, False, 0)
+            box.pack_start(row, False, False, 4)
+
+        dlg.show_all()
+        dlg.run()
+        dlg.destroy()
+
     def on_announcements(self, _w):
         self.set_status("Chargement des annonces ShivaOS...")
 
         def worker():
+            try:
+                req_f = urllib.request.Request(
+                    "https://shivaos.com/forum/api.php?action=announcements",
+                    headers={"User-Agent": "ShivaOS-Portal/45"},
+                )
+                with urllib.request.urlopen(req_f, timeout=6) as resp:
+                    fdata = json.loads(resp.read().decode("utf-8"))
+                frows = fdata.get("announcements", [])
+                if frows:
+                    lines = [f"• {e.get('date', '')} — {e.get('title', '')}\n  {e.get('notes', '')}" for e in frows[:5]]
+                    GLib.idle_add(self.show_info, "Annonces Forum ShivaOS 45", "\n\n".join(lines))
+                    self.set_status("Prêt.")
+                    return
+            except Exception:
+                pass
             try:
                 req = urllib.request.Request(
                     "https://shivaos.com/config.json",

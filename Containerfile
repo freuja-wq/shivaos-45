@@ -89,7 +89,7 @@ RUN if [ -f /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/baz
     fi
 
 # Masquer les raccourcis Bazzite/Universal Blue dans le menu
-RUN for f in /usr/share/applications/*bazzite-portal*.desktop /usr/share/applications/*discourse*.desktop /usr/share/applications/*yafti*.desktop; do \
+RUN for f in /usr/share/applications/*bazzite-portal*.desktop /usr/share/applications/*bazzite-updater*.desktop /usr/share/applications/*bazzite-documentation*.desktop /usr/share/applications/*discourse*.desktop /usr/share/applications/*yafti*.desktop; do \
       if [ -f "$f" ]; then \
         grep -q '^NoDisplay=' "$f" && sed -i 's/^NoDisplay=.*/NoDisplay=true/' "$f" || echo 'NoDisplay=true' >> "$f"; \
       fi; \

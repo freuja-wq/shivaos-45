@@ -95,12 +95,12 @@ RUN if [ -f /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/baz
       sed -i 's/io\.github\.ublue_os\.yafti_gtk\.desktop/shivaos-portal.desktop/g' /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js; \
     fi
 
-# Masquer les raccourcis Bazzite/Universal Blue dans le menu
-RUN for f in /usr/share/applications/*bazzite-portal*.desktop /usr/share/applications/*bazzite-updater*.desktop /usr/share/applications/*bazzite-documentation*.desktop /usr/share/applications/*discourse*.desktop /usr/share/applications/*yafti*.desktop; do \
-      if [ -f "$f" ]; then \
-        grep -q '^NoDisplay=' "$f" && sed -i 's/^NoDisplay=.*/NoDisplay=true/' "$f" || echo 'NoDisplay=true' >> "$f"; \
-      fi; \
-    done
+# Supprimer les raccourcis Bazzite/Universal Blue (remplacés par ShivaOS Portal)
+RUN rm -f /usr/share/applications/*bazzite-portal*.desktop \
+          /usr/share/applications/*bazzite-updater*.desktop \
+          /usr/share/applications/*bazzite-documentation*.desktop \
+          /usr/share/applications/*discourse*.desktop \
+          /usr/share/applications/*yafti*.desktop
 
 RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
     && cp /usr/share/applications/shivaos-portal.desktop /etc/skel/Desktop/ShivaOS-Portal.desktop \

@@ -63,3 +63,39 @@ jobs:
             output/shivaos-45.iso
             output/shivaos-45.iso.sha256
           retention-days: 14
+
+      - name: Notify Discord (#annonces)
+        if: always() && env.DISCORD_WEBHOOK_URL != ''
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "$JOB_STATUS" = "success" ]; then
+            SHA="$(awk '{print $1}' output/shivaos-45.iso.sha256 2>/dev/null || echo 'n/a')"
+            export COLOR=3908740
+            export TITLE="ShivaOS 45 — Nouvelle ISO prête"
+            export DESC="L'ISO \`shivaos-45.iso\` est générée.\n**SHA256** : \`${SHA}\`\nRun : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            export COLOR=16731935
+            export TITLE="ShivaOS 45 — Échec du build ISO"
+            export DESC="Le build ISO a échoué : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+          python3 -c '
+          import json, os, urllib.request
+          payload = {
+              "username": "ShivaOS Bot",
+              "embeds": [{
+                  "title": os.environ["TITLE"],
+                  "description": os.environ["DESC"],
+                  "color": int(os.environ["COLOR"]),
+                  "footer": {"text": "ShivaOS 45 · ISO Builder"}
+              }]
+          }
+          req = urllib.request.Request(
+              os.environ["DISCORD_WEBHOOK_URL"],
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json", "User-Agent": "ShivaOS-CI"}
+          )
+          urllib.request.urlopen(req, timeout=15)
+          '
+        shell: bash

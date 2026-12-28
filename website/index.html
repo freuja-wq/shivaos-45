@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShivaOS — Fedora Gaming</title>
+    <meta
+      name="description"
+      content="ShivaOS 45 : distribution gaming immuable (bootc) basée sur Fedora 45 Kinoite KDE Plasma 6, noyau officiel Fedora, AMD et NVIDIA, manettes complètes et rollback atomique."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="wordmark" href="#">
+          <span class="wordmark-dot"></span>
+          <span>SHIVAOS</span>
+          <span class="wordmark-ver"><span data-cfg="version">45</span></span>
+        </a>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Menu">MENU</button>
+        <nav id="nav-links" class="nav">
+          <a href="#paquets">Paquets</a>
+          <a href="#telecharger">Télécharger</a>
+          <a href="#maintenance">Mises à jour</a>
+          <a data-link="discord" href="https://discord.gg/GcjZeYh77C" target="_blank" rel="noopener">Discord</a>
+          <a data-link="repo" href="https://github.com/freuja-wq/shivaos-community" target="_blank" rel="noopener">GitHub</a>
+          <a class="nav-cta" href="#telecharger">Installer</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <div class="eyebrow">Fedora <span data-cfg="fedoraVersion">45</span> Kinoite · Immuable · bootc</div>
+            <h1>Le Linux gaming qui ne se casse pas.</h1>
+            <p class="hero-copy">
+              Reparti de zéro sur une image <strong>Fedora <span data-cfg="fedoraVersion">45</span> Kinoite (bootc)</strong> propre.
+              Système immuable, <strong>noyau officiel Fedora</strong>, pilotes <strong>AMD &amp; NVIDIA</strong>,
+              manettes complètes, rollback atomique et passage <strong>44 → 45</strong> transparent.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-accent" href="#telecharger">Passer à ShivaOS <span data-cfg="version">45</span></a>
+              <a class="text-link" href="#paquets">Voir la liste exacte des paquets →</a>
+            </div>
+            <div class="hero-meta">
+              <span>BASE : FEDORA <span data-cfg="fedoraVersion">45</span> KINOITE</span>
+              <span>IMAGE : QUAY.IO/FREUJA/SHIVAOS</span>
+              <span>ROLLBACK : BOOTC / OSTREE</span>
+            </div>
+          </div>
+
+          <div class="term" aria-label="Aperçu terminal ShivaOS">
+            <div class="term-bar">
+              <span class="term-dots"><span></span><span></span><span></span></span>
+              <span>shivaos — konsole</span>
+            </div>
+            <pre class="term-body"><span class="term-prompt">$</span> fastfetch
+<span class="term-key">ShivaOS <span data-cfg="version">45</span></span>
+-------------------------
+<span class="term-key">OS      :</span> ShivaOS <span data-cfg="version">45</span> (Kinoite bootc)
+<span class="term-key">Kernel  :</span> Official Fedora Kernel
+<span class="term-key">GPU     :</span> AMD / Intel / NVIDIA
+<span class="term-key">Pads    :</span> xpadneo · xone · dualsensectl
+<span class="term-key">Image   :</span> quay.io/freuja/shivaos:latest
+
+<span class="term-prompt">$</span> sudo bootc upgrade
+<span class="term-ok">[OK]</span> Déploiement ShivaOS <span data-cfg="version">45</span> prêt
+<span class="term-ok">[OK]</span> Rollback 44 conservé au boot
+<span class="term-ok">[OK]</span> Redémarre pour appliquer</pre>
+          </div>
+        </div>
+      </section>
+
+      <div class="spec-strip">
+        <div class="wrap spec-grid">
+          <div class="spec-item">
+            <div class="spec-label">Architecture</div>
+            <div class="spec-val">Fedora <span data-cfg="fedoraVersion">45</span> Kinoite (bootc)</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Noyau</div>
+            <div class="spec-val">Officiel Fedora</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Cartes graphiques</div>
+            <div class="spec-val">AMD, Intel &amp; NVIDIA</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Rollback</div>
+            <div class="spec-val">Atomique (1 reboot)</div>
+          </div>
+        </div>
+      </div>
+
+      <section id="paquets" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">01 / Paquets</div>
+            <div>
+              <h2>Ce qui est réellement installé</h2>
+              <p>Aucun gadget maison inutile. Uniquement des outils éprouvés et maintenus.</p>
+            </div>
+          </div>
+
+          <div class="index-list">
+            <div class="index-row">
+              <div class="index-cat">
+                Launchers &amp; Jeux
+                <span>RPM Fusion + Flathub</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  Steam natif, Lutris avec raccourci d’installation 1 clic pour Battle.net,
+                  Heroic pour Epic/GOG/Amazon, Bottles pour les préfixes isolés et ProtonUp-Qt pour GE-Proton.
+                </p>
+                <div class="pkg-row">
+                  <span class="pkg">steam</span>
+                  <span class="pkg">lutris</span>
+                  <span class="pkg">heroic</span>
+                  <span class="pkg">bottles</span>
+                  <span class="pkg">protonup-qt</span>
+                  <span class="pkg">gamescope</span>
+                  <span class="pkg">gamemode</span>
+                  <span class="pkg">mangohud</span>
+                  <span class="pkg">goverlay</span>
+                  <span class="pkg">wine</span>
+                  <span class="pkg">winetricks</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="index-row">
+              <div class="index-cat">
+                Pilotes GPU
+                <span>Détection lspci</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  Détection automatique au lancement : Vulkan/Mesa 64 &amp; 32 bits, décodage vidéo VA-API freeworld
+                  sur AMD, ou pilote propriétaire <code>akmod-nvidia</code> + CUDA sur NVIDIA.
+                </p>
+                <div class="pkg-row">
+                  <span class="pkg">mesa-vulkan-drivers</span>
+                  <span class="pkg">vulkan-tools</span>
+                  <span class="pkg">mesa-va-drivers-freeworld</span>
+                  <span class="pkg">akmod-nvidia</span>
+                  <span class="pkg">nvidia-vaapi-driver</span>
+                  <span class="pkg">ffmpeg</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="index-row">
+              <div class="index-cat">
+                Manettes &amp; Périphériques
+                <span>Bluetooth + USB</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  Règles udev Steam pour DualSense, DualShock 4, Switch Pro et Xbox. Pilotes avancés pour
+                  manettes Xbox Bluetooth, dongle USB Xbox, DualSense, RGB et souris gaming.
+                </p>
+                <div class="pkg-row">
+                  <span class="pkg">steam-devices</span>
+                  <span class="pkg">xpadneo</span>
+                  <span class="pkg">xone</span>
+                  <span class="pkg">dualsensectl</span>
+                  <span class="pkg">openrgb</span>
+                  <span class="pkg">piper</span>
+                  <span class="pkg">solaar</span>
+                  <span class="pkg">bluez</span>
+                  <span class="pkg">evtest</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="index-row">
+              <div class="index-cat">
+                Émulation &amp; Communauté
+                <span>Flatpak</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  Émulation rétro, client Discord optimisé Wayland, enregistrement/streaming, Minecraft
+                  et monitoring système dans le terminal.
+                </p>
+                <div class="pkg-row">
+                  <span class="pkg">RetroArch</span>
+                  <span class="pkg">Vesktop</span>
+                  <span class="pkg">OBS Studio</span>
+                  <span class="pkg">Prism Launcher</span>
+                  <span class="pkg">distrobox</span>
+                  <span class="pkg">btop</span>
+                  <span class="pkg">nvtop</span>
+                  <span class="pkg">fastfetch</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="index-row">
+              <div class="index-cat">
+                Système &amp; Rollback
+                <span>Btrfs + sysctl</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  Snapshots automatiques avant et après chaque mise à jour <code>dnf</code>,
+                  entrées ajoutées au menu GRUB, TRIM SSD et réglages réseau/mémoire gaming.
+                </p>
+                <div class="pkg-row">
+                  <span class="pkg">snapper</span>
+                  <span class="pkg">python3-dnf-plugin-snapper</span>
+                  <span class="pkg">grub-btrfs</span>
+                  <span class="pkg">TCP BBR</span>
+                  <span class="pkg">vm.max_map_count</span>
+                  <span class="pkg">Breeze Dark</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="telecharger" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">02 / Installer</div>
+            <div>
+              <h2>ISO ou script direct</h2>
+              <p>
+                Tout le bloc ISO est piloté par un unique fichier <code>config.json</code>
+                (version, lien, taille, SHA256).
+              </p>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="pane">
+              <span id="iso-status" class="status-pill">Bientôt disponible</span>
+              <h3>Image ISO ShivaOS <span data-cfg="version">45</span></h3>
+              <p>Fedora <span data-cfg="fedoraVersion">45</span> KDE Plasma · amd64 · UEFI · Noyau officiel.</p>
+              <div class="kv-list">
+                <div class="kv">
+                  <span class="kv-k">Taille</span>
+                  <span class="kv-v" data-cfg="isoSize">À définir</span>
+                </div>
+                <div class="kv">
+                  <span class="kv-k">SHA256</span>
+                  <span class="kv-v" data-cfg="isoSha256">À définir après génération de l'ISO</span>
+                </div>
+                <div class="kv">
+                  <span class="kv-k">Maj</span>
+                  <span class="kv-v" data-cfg="updatedAt">2026-12-28</span>
+                </div>
+              </div>
+              <a id="iso-download-btn" class="btn btn-accent" href="#telecharger">Utiliser le script d'installation</a>
+            </div>
+
+            <div class="pane">
+              <span class="status-pill ready">Disponible via bootc</span>
+              <h3>Basculer vers ShivaOS <span data-cfg="version">45</span></h3>
+              <p>Pour tout système Fedora Atomic / ShivaOS 44 existant (garde ton <code>/home</code> et tes jeux) :</p>
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>bash</span>
+                  <button class="copy-btn" data-copy-target="cmd-install" type="button">COPIER</button>
+                </div>
+                <pre id="cmd-install">sudo bootc switch quay.io/freuja/shivaos:latest
+systemctl reboot</pre>
+              </div>
+              <p class="hint">
+                Si tu es déjà sur <code>quay.io/freuja/shivaos:latest</code>, la mise à jour vers
+                ShivaOS 45 arrive automatiquement via <code>sudo bootc upgrade</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="maintenance" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">03 / Maintenance</div>
+            <div>
+              <h2>Tes mises à jour, à ton rythme</h2>
+              <p>Tu décides quand mettre à jour et quand passer à la prochaine version majeure de Fedora.</p>
+            </div>
+          </div>
+
+          <div class="maint-grid">
+            <div class="maint-card">
+              <h3>Mise à jour atomique</h3>
+              <p>Télécharge la dernière image ShivaOS en arrière-plan et l’applique au redémarrage.</p>
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>bash</span>
+                  <button class="copy-btn" data-copy-target="cmd-update" type="button">COPIER</button>
+                </div>
+                <pre id="cmd-update">sudo bootc upgrade</pre>
+              </div>
+            </div>
+
+            <div class="maint-card">
+              <h3>Rollback instantané</h3>
+              <p>En cas de souci après une mise à jour, reviens sur le déploiement précédent en 1 redémarrage.</p>
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>bash</span>
+                  <button class="copy-btn" data-copy-target="cmd-upgrade" type="button">COPIER</button>
+                </div>
+                <pre id="cmd-upgrade">sudo bootc rollback</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div>© 2026 <strong style="color: var(--ink)">SHIVAOS</strong> — Fedora KDE Gaming</div>
+        <div class="footer-links">
+          <a href="#paquets">Paquets</a>
+          <a href="#telecharger">Télécharger</a>
+          <a data-link="discord" href="https://discord.gg/GcjZeYh77C" target="_blank" rel="noopener">Discord</a>
+          <a data-link="repo" href="https://github.com/freuja-wq/shivaos-community" target="_blank" rel="noopener">GitHub</a>
+          <a data-link="facebook" href="https://www.facebook.com/profile.php?id=61560843292345" target="_blank" rel="noopener">Facebook</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

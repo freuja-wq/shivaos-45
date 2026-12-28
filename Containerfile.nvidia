@@ -97,12 +97,26 @@ RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS
 RUN systemctl set-default graphical.target || true
 RUN systemctl enable plasmalogin.service || systemctl enable sddm.service || true
 
-# 4b. Nettoyage visuel complet Bazzite (annonces, fond d'écran, login, icônes Start/logo, splash KDE)
+# 4b. Nettoyage visuel complet Bazzite (annonces, fond d'écran, login, icônes Start/logo PNG+SVG+SVGZ, splash KDE)
 RUN rm -f /etc/xdg/autostart/*announcement*.desktop /etc/xdg/autostart/*bazzite*.desktop /etc/xdg/autostart/*fcitx*.desktop 2>/dev/null || true
-RUN find /usr/share/wallpapers /usr/share/sddm /usr/share/plasmalogin -iname "*bazzite*" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.jxl" -o -name "*.webp" \) \
+RUN python3 -c 'import base64, gzip; \
+    b64 = base64.b64encode(open("/usr/share/pixmaps/shivaos-plymouth.png", "rb").read()).decode("ascii"); \
+    svg = f"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" width=\"160\" height=\"160\"><image href=\"data:image/png;base64,{b64}\" width=\"160\" height=\"160\"/></svg>"; \
+    open("/usr/share/pixmaps/shivaos-logo.svg", "w").write(svg); \
+    open("/usr/share/pixmaps/shivaos-logo.svgz", "wb").write(gzip.compress(svg.encode("utf-8")))'
+RUN find /usr/share/wallpapers /usr/share/sddm /usr/share/plasmalogin \( -iname "*bazzite*" -o -iname "*convergence*" \) -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.jxl" -o -name "*.webp" \) \
       -exec sh -c 'cp /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg "$1"' _ {} \; 2>/dev/null || true
 RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here-kde*" -o -iname "distributor-logo*" \) -type f -name "*.png" \
       -exec sh -c 'cp /usr/share/pixmaps/shivaos-plymouth.png "$1"' _ {} \; 2>/dev/null || true
+RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here-kde*" -o -iname "distributor-logo*" \) -type f -name "*.svg" \
+      -exec sh -c 'cp /usr/share/pixmaps/shivaos-logo.svg "$1"' _ {} \; 2>/dev/null || true
+RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here-kde*" -o -iname "distributor-logo*" \) -type f -name "*.svgz" \
+      -exec sh -c 'cp /usr/share/pixmaps/shivaos-logo.svgz "$1"' _ {} \; 2>/dev/null || true
+RUN command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+
+# Remplace le fond de login/lockscreen & des scripts Plasma (convergence.jxl -> ShivaOS 45)
+RUN printf '[Greeter][Wallpaper][org.kde.image][General]\nImage=/usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg\nPreviewImage=/usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg\n' > /etc/xdg/kscreenlockerrc \
+    && find /usr/share/plasma/look-and-feel -name "*.js" -type f -exec sed -i 's|/usr/share/wallpapers/convergence\.jxl|/usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg|g' {} + 2>/dev/null || true
 
 # Remplace le splash KDE (après login) par un écran ShivaOS 45 (logo S + fond graphite #0f1012)
 RUN mkdir -p /usr/share/plasma/look-and-feel/org.shivaos.desktop/contents/splash/images \
@@ -148,13 +162,21 @@ Rectangle {
     property int stage: 1
 }
 EOF
+RUN for d in /usr/share/plasma/look-and-feel/com.valve.vapor.desktop /usr/share/plasma/look-and-feel/com.valve.vgui.desktop; do \
+      if [ -d "$d/contents/splash" ]; then \
+        mkdir -p "$d/contents/splash/images"; \
+        cp /usr/share/plasma/look-and-feel/org.shivaos.desktop/contents/splash/Splash.qml "$d/contents/splash/Splash.qml"; \
+        cp /usr/share/pixmaps/shivaos-plymouth.png "$d/contents/splash/images/logo.png"; \
+        cp /usr/share/pixmaps/shivaos-logo.svgz "$d/contents/splash/images/bazzite_logo.svgz"; \
+      fi; \
+    done
 RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xdg/ksplashrc
 
 # Auto-application au 1er login (pour NOUVEAUX ET EXISTANTS utilisateurs via /etc/xdg/autostart)
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-branded-v3"
+STAMP="${HOME}/.config/.shivaos-45-branded-v4"
 [ -f "$STAMP" ] && exit 0
 if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
   plasma-apply-colorscheme BreezeDark || true

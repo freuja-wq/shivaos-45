@@ -50,9 +50,10 @@ RUN (dnf copr enable -y atim/xpadneo && dnf install -y xpadneo || true) \
     && (dnf copr enable -y trixieua/dualsensectl && dnf install -y dualsensectl || true) \
     && dnf clean all
 
-# 4. Commande ShivaOS Live intégrée (opt-in, détection auto du jeu)
+# 4. Commandes ShivaOS intégrées (Live opt-in + Kernel Manager graphique)
 COPY scripts/shivaos-live.sh /usr/bin/shivaos-live
-RUN chmod 0755 /usr/bin/shivaos-live
+COPY scripts/shivaos-kernel-gui.sh /usr/bin/shivaos-kernel-gui
+RUN chmod 0755 /usr/bin/shivaos-live /usr/bin/shivaos-kernel-gui
 
 # 5. Optimisations système & configs ShivaOS 45
 COPY configs/99-gaming.conf /usr/lib/sysctl.d/99-shivaos-gaming.conf
@@ -87,6 +88,17 @@ Icon=internet-chat
 Terminal=false
 Type=Application
 Categories=Network;
+EOF
+
+RUN cat > /usr/share/applications/shivaos-kernel.desktop <<'EOF'
+[Desktop Entry]
+Name=ShivaOS Kernel Manager
+Comment=Choisir entre le noyau officiel ShivaOS et CachyOS (BORE)
+Exec=/usr/bin/shivaos-kernel-gui
+Icon=/usr/share/pixmaps/shivaos-logo.jpg
+Terminal=false
+Type=Application
+Categories=System;Settings;
 EOF
 
 RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \

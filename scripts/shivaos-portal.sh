@@ -222,11 +222,12 @@ class ShivaPortal(Gtk.Window):
             ),
             (
                 "Navigateurs web",
-                "Installe ton navigateur en 1 clic via Flathub (Firefox, Brave ou Chrome). Cedelia arrivera dès sa build Linux.",
+                "Installe ton navigateur en 1 clic via Flathub (Firefox, Brave, Chrome ou Edge). Cedelia arrivera dès sa build Linux.",
                 [
                     ("Firefox", "primary", self.on_install_firefox),
                     ("Brave", "secondary", self.on_install_brave),
                     ("Chrome", "secondary", self.on_install_chrome),
+                    ("Edge", "secondary", self.on_install_edge),
                 ],
             ),
             (
@@ -336,6 +337,9 @@ class ShivaPortal(Gtk.Window):
 
     def on_install_chrome(self, _w):
         self.install_flatpak("com.google.Chrome", "Chrome")
+
+    def on_install_edge(self, _w):
+        self.install_flatpak("com.microsoft.Edge", "Microsoft Edge")
 
     def on_install_gaming(self, _w):
         cmd = [

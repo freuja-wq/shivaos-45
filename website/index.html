@@ -267,7 +267,10 @@
                   <span class="kv-v" id="iso-updated-at" data-cfg="updatedAt">2026-12-28</span>
                 </div>
               </div>
-              <a id="iso-download-btn" class="btn btn-accent" href="#telecharger">Utiliser le script d'installation</a>
+              <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <a id="iso-download-btn" class="btn btn-accent" href="#telecharger">Utiliser le script d'installation</a>
+                <a id="iso-nvidia-btn" class="btn" href="#telecharger" hidden>Télécharger NVIDIA ISO</a>
+              </div>
             </div>
 
             <div class="pane">
@@ -424,6 +427,44 @@ chmod +x shivaos-live.sh
           </div>
         </div>
       </section>
+      <section id="engagement" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">06 / Engagement</div>
+            <div>
+              <h2>Sans IA imposée — sobre et respectueux</h2>
+              <p>Pourquoi Shiva AI a été retiré de ShivaOS 45, dans la même ligne que le navigateur Cedelia.</p>
+            </div>
+          </div>
+          <div class="pane">
+            <span class="status-pill ready">Éco-responsable · 0 IA intégrée</span>
+            <p style="margin:0.85rem 0 0;line-height:1.65;">
+              Les centres de données d’intelligence artificielle consomment d’immenses quantités d’eau et d’énergie
+              pour fonctionner et se refroidir. Face aux vagues de chaleur, aux incendies de forêts et aux sécheresses
+              qui retardent le remplissage des nappes, nous avons fait le choix assumé de retirer <strong>Shiva AI</strong>
+              de <strong>ShivaOS 45</strong>.
+            </p>
+            <p class="hint" style="margin-top:0.75rem;">
+              Tout comme le navigateur <a href="https://cedelia.com" target="_blank" rel="noopener"><strong>Cedelia</strong></a>, ShivaOS reste concentré sur l’essentiel : un outil léger,
+              rapide, fiable et sans IA imposée. L’eau est précieuse — protégeons-la pour demain.
+            </p>
+            <div class="kv-list" style="margin-top:1rem;">
+              <div class="kv">
+                <span class="kv-k">Réserve NASA GRACE</span>
+                <span class="kv-v"><strong>−1 200 km³</strong> d’eau douce stockée sur les continents (2015–2023 vs 2002–2014)</span>
+              </div>
+              <div class="kv">
+                <span class="kv-k">En litres</span>
+                <span class="kv-v"><strong>−1 200 000 milliards de litres</strong> (~2,5× le lac Érié), niveau resté durablement bas</span>
+              </div>
+              <div class="kv">
+                <span class="kv-k">Source</span>
+                <span class="kv-v"><a href="https://www.nasa.gov/" target="_blank" rel="noopener">NASA GRACE / GRACE-FO</a></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -439,6 +480,6 @@ chmod +x shivaos-live.sh
       </div>
     </footer>
 
-    <script src="./app.js?v=45f"></script>
+    <script src="./app.js?v=45g"></script>
   </body>
 </html>

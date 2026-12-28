@@ -7,7 +7,10 @@ FROM ghcr.io/ublue-os/bazzite-nvidia-open:stable
 ARG FEDORA_VER=45
 ARG EDITION="KDE Gaming NVIDIA"
 
-# 1. Commandes ShivaOS intégrées (Portal + Live opt-in + Kernel Manager graphique)
+# 1. Dépendance GTK3 pour ShivaOS Portal (vérifiée au build) + commandes ShivaOS
+RUN dnf install -y python3-gobject gtk3 \
+    && python3 -c 'import gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk; print("GTK3 OK")' \
+    && dnf clean all
 COPY scripts/shivaos-portal.sh /usr/bin/shivaos-portal
 COPY scripts/shivaos-live.sh /usr/bin/shivaos-live
 COPY scripts/shivaos-kernel-gui.sh /usr/bin/shivaos-kernel-gui
@@ -94,14 +97,58 @@ RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS
 RUN systemctl set-default graphical.target || true
 RUN systemctl enable plasmalogin.service || systemctl enable sddm.service || true
 
-# 4b. Nettoyage visuel Bazzite (annonces, fond d'écran, login plasmalogin, icônes Start/logo, splash KDE)
+# 4b. Nettoyage visuel complet Bazzite (annonces, fond d'écran, login, icônes Start/logo, splash KDE)
 RUN rm -f /etc/xdg/autostart/*announcement*.desktop /etc/xdg/autostart/*bazzite*.desktop /etc/xdg/autostart/*fcitx*.desktop 2>/dev/null || true
-RUN find /usr/share/wallpapers /usr/share/sddm /usr/share/plasmalogin -iname "*bazzite*" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jxl" \) \
+RUN find /usr/share/wallpapers /usr/share/sddm /usr/share/plasmalogin -iname "*bazzite*" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.jxl" -o -name "*.webp" \) \
       -exec sh -c 'cp /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg "$1"' _ {} \; 2>/dev/null || true
-RUN find /usr/share/icons /usr/share/plasma -iname "*bazzite*" -type f -name "*.png" \
+RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here-kde*" -o -iname "distributor-logo*" \) -type f -name "*.png" \
       -exec sh -c 'cp /usr/share/pixmaps/shivaos-plymouth.png "$1"' _ {} \; 2>/dev/null || true
-RUN find /usr/share/plasma/look-and-feel -path "*splash*" -type f -name "*.png" \
-      -exec sh -c 'cp /usr/share/pixmaps/shivaos-plymouth.png "$1"' _ {} \; 2>/dev/null || true
+
+# Remplace le splash KDE (après login) par un écran ShivaOS 45 (logo S + fond graphite #0f1012)
+RUN mkdir -p /usr/share/plasma/look-and-feel/org.shivaos.desktop/contents/splash/images \
+    && cp /usr/share/pixmaps/shivaos-plymouth.png /usr/share/plasma/look-and-feel/org.shivaos.desktop/contents/splash/images/logo.png \
+    && cat > /usr/share/plasma/look-and-feel/org.shivaos.desktop/metadata.json <<'EOF'
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "org.shivaos.desktop",
+        "Name": "ShivaOS 45",
+        "Description": "ShivaOS 45 Splash"
+    }
+}
+EOF
+RUN cat > /usr/share/plasma/look-and-feel/org.shivaos.desktop/contents/splash/Splash.qml <<'EOF'
+import QtQuick
+Rectangle {
+    id: root
+    color: "#0f1012"
+    Image {
+        anchors.centerIn: parent
+        source: "images/logo.png"
+        width: 140
+        height: 140
+        fillMode: Image.PreserveAspectFit
+    }
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 105
+        width: 180
+        height: 3
+        radius: 2
+        color: "#272a30"
+        Rectangle {
+            height: 3
+            radius: 2
+            color: "#ff4f1f"
+            width: parent.width * (stage / 6.0)
+            Behavior on width { NumberAnimation { duration: 250 } }
+        }
+    }
+    property int stage: 1
+}
+EOF
+RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xdg/ksplashrc
 
 # Auto-application au 1er login (pour NOUVEAUX ET EXISTANTS utilisateurs via /etc/xdg/autostart)
 RUN mkdir -p /etc/xdg/autostart

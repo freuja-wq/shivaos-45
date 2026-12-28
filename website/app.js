@@ -172,9 +172,49 @@ async function loadLatestBuildDates() {
   }
 }
 
+async function loadLivePlayers() {
+  const countEl = document.getElementById("live-count");
+  const listEl = document.getElementById("live-players");
+  if (!countEl || !listEl) return;
+
+  try {
+    const res = await fetch("./live.php", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const players = Array.isArray(data.players) ? data.players : [];
+    countEl.textContent = String(data.count || players.length);
+
+    if (players.length === 0) {
+      listEl.innerHTML =
+        '<p class="hint" style="margin-top: 0">Aucun joueur actif pour le moment. Sois le premier à apparaître !</p>';
+      return;
+    }
+
+    listEl.innerHTML = players
+      .map((p) => {
+        const twitchBtn = p.twitch
+          ? `<a class="live-twitch" href="https://www.twitch.tv/${encodeURIComponent(p.twitch)}" target="_blank" rel="noopener">Twitch</a>`
+          : "";
+        return `
+          <div class="live-item">
+            <div class="live-main">
+              <div class="live-name">${escapeHtml(p.name || "Joueur")}</div>
+              <div class="live-meta">${escapeHtml(p.game || "En ligne")} · ShivaOS ${escapeHtml(p.version || "45")}</div>
+            </div>
+            ${twitchBtn}
+          </div>`;
+      })
+      .join("");
+  } catch {
+    // Keep default empty state when opened via file://
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   loadSiteConfig();
   loadLatestBuildDates();
+  loadLivePlayers();
+  setInterval(loadLivePlayers, 60000);
   setupCopyButtons();
   setupMobileNav();
 });

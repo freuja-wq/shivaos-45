@@ -150,6 +150,21 @@ EOF
 RUN rm -f /etc/profile.d/user-motd.sh /etc/profile.d/bazzite-neofetch.sh /etc/motd.d/boot-status || true
 COPY scripts/shivaos-motd.sh /etc/profile.d/shivaos-motd.sh
 RUN chmod 0644 /etc/profile.d/shivaos-motd.sh && : > /etc/motd
+
+# Renomme les entrées GRUB BLS ("Bazzite" -> "ShivaOS 45")
+RUN cat > /etc/systemd/system/shivaos-grub-brand.service <<'EOF'
+[Unit]
+Description=Renomme les entrees GRUB en ShivaOS 45
+ConditionPathExists=/boot/loader/entries
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c "sed -i 's/^title Bazzite/title ShivaOS 45/' /boot/loader/entries/*.conf 2>/dev/null || true"
+
+[Install]
+WantedBy=multi-user.target
+EOF
+RUN systemctl enable shivaos-grub-brand.service || true
 RUN sed -i \
       -e 's/^ID=.*/ID=fedora/' \
       -e 's/^NAME=.*/NAME="ShivaOS"/' \

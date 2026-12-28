@@ -255,18 +255,7 @@ RUN if [ -d /usr/share/anaconda ]; then \
         -exec cp /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg {} \; 2>/dev/null || true; \
       find /usr/share/anaconda/pixmaps -type f -iname "*logo*" -name "*.png" \
         -exec cp /usr/share/pixmaps/shivaos-plymouth.png {} \; 2>/dev/null || true; \
-      cat > /usr/share/anaconda/shivaos-anaconda.css <<'EOF'
-window, .anaconda-main-window, .spoke-box {
-    background-color: #0f1012;
-    color: #f3f2ee;
-}
-button.suggested-action, .anaconda-hub-button {
-    background-image: none;
-    background-color: #ff4f1f;
-    color: #ffffff;
-    border-color: #ff4f1f;
-}
-EOF
+      printf 'window, .anaconda-main-window, .spoke-box { background-color: #0f1012; color: #f3f2ee; }\nbutton.suggested-action, .anaconda-hub-button { background-image: none; background-color: #ff4f1f; color: #ffffff; border-color: #ff4f1f; }\n' > /usr/share/anaconda/shivaos-anaconda.css; \
       if [ -f /usr/share/anaconda/anaconda-gtk.css ]; then \
         cat /usr/share/anaconda/shivaos-anaconda.css >> /usr/share/anaconda/anaconda-gtk.css; \
       fi; \

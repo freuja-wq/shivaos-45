@@ -5,19 +5,22 @@
   "updatedAt": "2026-12-28",
   "isoStatus": "Bientôt disponible",
   "isoUrl": "",
-  "isoSize": "4,75 Go",
-  "isoSha256": "e462d12745605d1767cfe531c915fe8df3525044820204c2ac0ae431585029fb",
+  "isoSize": "5,96 Go (AMD/Intel) · 6,44 Go (NVIDIA)",
+  "isoSha256": "bca6d39ff6687041d27719d97d055c8b8cc44e00fa3313946e8b203b1bc63247",
+  "isoNvidiaSize": "6,44 Go",
+  "isoNvidiaSha256": "d601a190ca2f58ca3f5c95cc5de7b1324428211121f2ff5eefb0c7343495206c",
+  "isoNvidiaUrl": "",
   "imageRef": "quay.io/freuja/shivaos:latest",
   "scriptUrl": "https://shivaos.com/fedora/setup-gaming.sh",
-  "repoUrl": "https://github.com/freuja-wq/shivaos-community",
+  "repoUrl": "https://github.com/freuja-wq/shivaos-45",
   "discordUrl": "https://discord.gg/GcjZeYh77C",
   "facebookUrl": "https://www.facebook.com/profile.php?id=61560843292345",
   "changelog": [
     {
       "date": "2026-12-28",
-      "version": "ShivaOS 45",
+      "version": "ShivaOS 45 Final",
       "tag": "Release",
-      "notes": "Passage à Fedora 45 Kinoite (bootc), noyau officiel Fedora, nouveau logo S, fond d'écran 16:9, stack gaming & manettes complète, branding persistant et notifications Discord automatiques."
+      "notes": "Fedora 45 KDE Plasma 6 (bootc immuable), images AMD/Intel & NVIDIA-open, ShivaOS Portal (progression en direct, Navigateurs Firefox/Brave/Chrome/Edge, Gaming, Streaming, Battle.net, Kernel Manager, Annonces), forum shivaos.com/forum/ avec synchro compte & avatar OS, branding ShivaOS complet (GRUB, Plymouth, login, splash, bouton Démarrer, Anaconda)."
     },
     {
       "date": "2026-07-16",

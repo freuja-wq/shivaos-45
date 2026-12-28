@@ -1,0 +1,9 @@
+# Configuration bootc-image-builder pour générer shivaos-45.iso (Anaconda)
+[customizations.installer.kickstart]
+contents = """
+lang fr_FR.UTF-8
+keyboard --xlayouts='fr'
+timezone Europe/Paris --utc
+network --bootproto=dhcp --activate
+text --non-interactive
+"""

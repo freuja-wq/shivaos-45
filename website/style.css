@@ -81,11 +81,12 @@ pre,
   text-transform: uppercase;
 }
 
-.wordmark-dot {
-  width: 10px;
-  height: 10px;
-  background: var(--accent);
-  display: inline-block;
+.wordmark-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
 }
 
 .wordmark-ver {

@@ -1,10 +1,8 @@
 # Configuration bootc-image-builder pour générer shivaos-45.iso (Anaconda graphique)
+# Langue, clavier et fuseau horaire (carte du monde) sont demandés directement par Anaconda.
 [customizations.installer.kickstart]
 contents = """
 graphical
-lang fr_FR.UTF-8
-keyboard --xlayouts='fr'
-timezone Europe/Paris --utc
 network --bootproto=dhcp --activate
 %post --erroronfail
 if [ -d /boot/loader/entries ]; then

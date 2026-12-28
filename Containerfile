@@ -1,18 +1,21 @@
-# ShivaOS 45 — Image immuable bootc basée sur Fedora 45 Kinoite (KDE Plasma 6)
-# Sans Shiva AI · Noyau officiel Fedora · Gaming & Manettes prêts au premier boot
+# ShivaOS 45 — Image immuable bootc (AMD/Intel et NVIDIA via BASE_IMAGE)
+# Sans Shiva AI · Noyau Fedora · Gaming, Manettes & ShivaOS Live intégrés
 
-FROM quay.io/fedora/fedora-kinoite:45
+ARG BASE_IMAGE=quay.io/fedora/fedora-kinoite:45
+FROM ${BASE_IMAGE}
 
 ARG FEDORA_VER=45
+ARG EDITION=AMD/Intel
 
-# 1. Dépôts RPM Fusion (free & nonfree)
+# 1. Dépôts RPM Fusion (si pas déjà présents sur la base)
 RUN dnf install -y \
       "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VER}.noarch.rpm" \
       "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VER}.noarch.rpm" \
+    || true \
     && dnf clean all
 
-# 2. Gaming, pilotes AMD/Intel/Vulkan, manettes, périphériques et outils
-RUN dnf install -y \
+# 2. Gaming, pilotes Vulkan/Mesa, manettes, périphériques et outils
+RUN dnf install -y --skip-unavailable \
       steam \
       lutris \
       gamescope \
@@ -37,9 +40,9 @@ RUN dnf install -y \
       btop \
       nvtop \
       fastfetch \
-    && dnf swap -y ffmpeg-free ffmpeg --allowerasing || true \
-    && dnf swap -y mesa-va-drivers mesa-va-drivers-freeworld --allowerasing || true \
-    && dnf swap -y mesa-vdpau-drivers mesa-vdpau-drivers-freeworld --allowerasing || true \
+    && (dnf swap -y ffmpeg-free ffmpeg --allowerasing || true) \
+    && (dnf swap -y mesa-va-drivers mesa-va-drivers-freeworld --allowerasing || true) \
+    && (dnf swap -y mesa-vdpau-drivers mesa-vdpau-drivers-freeworld --allowerasing || true) \
     && dnf clean all
 
 # 3. COPR manettes avancées (optionnel / tolérant si build 45 pas encore prêt)
@@ -47,19 +50,23 @@ RUN (dnf copr enable -y atim/xpadneo && dnf install -y xpadneo || true) \
     && (dnf copr enable -y trixieua/dualsensectl && dnf install -y dualsensectl || true) \
     && dnf clean all
 
-# 4. Optimisations système & configs ShivaOS 45
+# 4. Commande ShivaOS Live intégrée (opt-in, détection auto du jeu)
+COPY scripts/shivaos-live.sh /usr/bin/shivaos-live
+RUN chmod 0755 /usr/bin/shivaos-live
+
+# 5. Optimisations système & configs ShivaOS 45
 COPY configs/99-gaming.conf /usr/lib/sysctl.d/99-shivaos-gaming.conf
 COPY configs/kcm-about-distrorc /etc/xdg/kcm-about-distrorc
 COPY configs/shivaos-logo.jpg /usr/share/pixmaps/shivaos-logo.jpg
 COPY configs/shivaos-wallpaper.jpg /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg
 
 # Configs par défaut pour les nouveaux profils (/etc/skel)
-RUN mkdir -p /etc/skel/.config/MangoHud /etc/skel/.config/fastfetch /etc/skel/.local/share/icons
+RUN mkdir -p /etc/skel/.config/MangoHud /etc/skel/.config/fastfetch /etc/skel/.local/share/icons /etc/skel/Desktop
 COPY configs/MangoHud.conf /etc/skel/.config/MangoHud/MangoHud.conf
 COPY configs/fastfetch.jsonc /etc/skel/.config/fastfetch/config.jsonc
 COPY configs/shivaos-logo.jpg /etc/skel/.local/share/icons/shivaos-logo.jpg
 
-# 5. Raccourcis système (dispos aussi pour les utilisateurs qui migrent de 44 -> 45)
+# 6. Raccourcis système + Discord sur le bureau des nouveaux profils
 RUN cat > /usr/share/applications/shivaos-install-battlenet.desktop <<'EOF'
 [Desktop Entry]
 Name=Installer Battle.net (Lutris)
@@ -82,16 +89,19 @@ Type=Application
 Categories=Network;
 EOF
 
-# 6. Services utiles
-RUN systemctl enable bluetooth.service fstrim.timer
+RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
+    && chmod +x /etc/skel/Desktop/ShivaOS-Discord.desktop
 
-# 7. Identité ShivaOS 45 dans /etc/os-release (ID=fedora conservé pour compatibilité)
+# 7. Services utiles
+RUN systemctl enable bluetooth.service fstrim.timer || true
+
+# 8. Identité ShivaOS 45 dans /etc/os-release (ID=fedora conservé pour compatibilité)
 RUN sed -i \
       -e 's/^NAME=.*/NAME="ShivaOS"/' \
-      -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"ShivaOS ${FEDORA_VER} (KDE Plasma Gaming)\"/" \
+      -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"ShivaOS ${FEDORA_VER} (${EDITION})\"/" \
       -e 's|^HOME_URL=.*|HOME_URL="https://shivaos.com/"|' \
       /etc/os-release
 
-# 8. Validation bootc & nettoyage
+# 9. Validation bootc & nettoyage
 RUN bootc container lint || true
 RUN rm -rf /tmp/* /var/cache/* && ostree container commit || true

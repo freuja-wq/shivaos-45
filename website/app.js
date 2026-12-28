@@ -192,8 +192,11 @@ async function loadLivePlayers() {
 
     listEl.innerHTML = players
       .map((p) => {
-        const twitchBtn = p.twitch
-          ? `<a class="live-twitch" href="https://www.twitch.tv/${encodeURIComponent(p.twitch)}" target="_blank" rel="noopener">Twitch</a>`
+        const twitchActions = p.twitch
+          ? `<div class="live-actions">
+              <button class="live-watch" type="button" data-twitch-watch="${escapeHtml(p.twitch)}">Regarder</button>
+              <a class="live-twitch" href="https://www.twitch.tv/${encodeURIComponent(p.twitch)}" target="_blank" rel="noopener">Twitch</a>
+            </div>`
           : "";
         return `
           <div class="live-item">
@@ -201,19 +204,46 @@ async function loadLivePlayers() {
               <div class="live-name">${escapeHtml(p.name || "Joueur")}</div>
               <div class="live-meta">${escapeHtml(p.game || "En ligne")} · ShivaOS ${escapeHtml(p.version || "45")}</div>
             </div>
-            ${twitchBtn}
+            ${twitchActions}
           </div>`;
       })
       .join("");
+
+    listEl.querySelectorAll("[data-twitch-watch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const channel = btn.getAttribute("data-twitch-watch");
+        if (!channel) return;
+        const wrap = document.getElementById("live-player-wrap");
+        const frame = document.getElementById("live-player-frame");
+        const label = document.getElementById("live-player-label");
+        if (!wrap || !frame || !label) return;
+        const host = window.location.hostname || "shivaos.com";
+        frame.src = `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${encodeURIComponent(host)}&muted=true`;
+        label.textContent = `LIVE · twitch.tv/${channel}`;
+        wrap.hidden = false;
+      });
+    });
   } catch {
     // Keep default empty state when opened via file://
   }
+}
+
+function setupLivePlayerClose() {
+  const closeBtn = document.getElementById("live-player-close");
+  const wrap = document.getElementById("live-player-wrap");
+  const frame = document.getElementById("live-player-frame");
+  if (!closeBtn || !wrap || !frame) return;
+  closeBtn.addEventListener("click", () => {
+    frame.src = "";
+    wrap.hidden = true;
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   loadSiteConfig();
   loadLatestBuildDates();
   loadLivePlayers();
+  setupLivePlayerClose();
   setInterval(loadLivePlayers, 60000);
   setupCopyButtons();
   setupMobileNav();

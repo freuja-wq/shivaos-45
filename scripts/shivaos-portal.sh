@@ -106,6 +106,17 @@ window {
     font-family: monospace;
     color: #939aa4;
 }
+.log-view {
+    background-color: #0b0d10;
+    color: #e6e8ec;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    padding: 8px;
+}
+.log-view text {
+    background-color: #0b0d10;
+    color: #e6e8ec;
+}
 .link-btn {
     background-image: none;
     background-color: transparent;
@@ -309,18 +320,95 @@ class ShivaPortal(Gtk.Window):
 
     def run_bg(self, label, cmd, ok_msg, err_msg, reboot_prompt=False):
         self.set_status(f"{label}...")
+        win = Gtk.Window(title=f"ShivaOS 45 — {label}")
+        win.set_transient_for(self)
+        win.set_default_size(680, 400)
+        win.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        vbox.set_margin_top(14)
+        vbox.set_margin_bottom(14)
+        vbox.set_margin_start(16)
+        vbox.set_margin_end(16)
+        win.add(vbox)
+
+        lbl = Gtk.Label(label=f"{label}...", xalign=0)
+        lbl.get_style_context().add_class("card-title")
+        vbox.pack_start(lbl, False, False, 0)
+
+        pbar = Gtk.ProgressBar()
+        vbox.pack_start(pbar, False, False, 0)
+
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        tv = Gtk.TextView()
+        tv.set_editable(False)
+        tv.set_cursor_visible(False)
+        tv.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        tv.get_style_context().add_class("log-view")
+        buf = tv.get_buffer()
+        scrolled.add(tv)
+        vbox.pack_start(scrolled, True, True, 0)
+
+        btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        btn_reboot = Gtk.Button(label="Redémarrer maintenant")
+        btn_reboot.get_style_context().add_class("btn-primary")
+        btn_reboot.set_sensitive(False)
+        btn_reboot.connect("clicked", lambda _w: subprocess.Popen(["systemctl", "reboot"]))
+        btn_close = Gtk.Button(label="Fermer")
+        btn_close.get_style_context().add_class("btn-secondary")
+        btn_close.set_sensitive(False)
+        btn_close.connect("clicked", lambda _w: win.destroy())
+        btn_row.pack_end(btn_close, False, False, 0)
+        if reboot_prompt:
+            btn_row.pack_end(btn_reboot, False, False, 0)
+        vbox.pack_end(btn_row, False, False, 0)
+
+        win.show_all()
+
+        done = {"flag": False}
+
+        def pulse():
+            if done["flag"]:
+                return False
+            pbar.pulse()
+            return True
+
+        GLib.timeout_add(120, pulse)
+
+        def append_line(line):
+            end_it = buf.get_end_iter()
+            buf.insert(end_it, line)
+            mark = buf.create_mark(None, buf.get_end_iter(), False)
+            tv.scroll_to_mark(mark, 0.0, False, 0.0, 1.0)
+            buf.delete_mark(mark)
+
+        def finish(rc):
+            done["flag"] = True
+            pbar.set_fraction(1.0 if rc == 0 else 0.0)
+            msg = ok_msg if rc == 0 else err_msg
+            lbl.set_text(msg)
+            self.set_status(msg)
+            btn_close.set_sensitive(True)
+            if reboot_prompt and rc == 0:
+                btn_reboot.set_sensitive(True)
 
         def worker():
             try:
-                rc = subprocess.call(cmd)
-            except Exception:
+                proc = subprocess.Popen(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    bufsize=1,
+                )
+                for line in proc.stdout:
+                    GLib.idle_add(append_line, line)
+                rc = proc.wait()
+            except Exception as exc:
+                GLib.idle_add(append_line, f"\n[ERREUR] {exc}\n")
                 rc = 1
-            if rc == 0:
-                self.set_status(ok_msg)
-                if reboot_prompt:
-                    GLib.idle_add(self.ask_reboot, ok_msg)
-            else:
-                self.set_status(err_msg)
+            GLib.idle_add(finish, rc)
 
         threading.Thread(target=worker, daemon=True).start()
 

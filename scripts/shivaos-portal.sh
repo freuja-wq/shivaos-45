@@ -152,7 +152,7 @@ STREAMING_FLATPAKS = [
 class ShivaPortal(Gtk.Window):
     def __init__(self):
         super().__init__(title="ShivaOS 45 — Portal")
-        self.set_default_size(820, 650)
+        self.set_default_size(940, 560)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_resizable(False)
 
@@ -260,6 +260,14 @@ class ShivaPortal(Gtk.Window):
                 ],
             ),
             (
+                "Langue & Clavier",
+                "Change facilement la langue de l'OS ou la disposition du clavier (FR, BE, CH, US...).",
+                [
+                    ("Clavier", "secondary", self.on_keyboard_dialog),
+                    ("Langue OS", "secondary", self.on_kde_region),
+                ],
+            ),
+            (
                 "Annonces & À propos",
                 "Dernières nouveautés, versions et infos système ShivaOS 45 (en direct depuis shivaos.com).",
                 [
@@ -271,7 +279,7 @@ class ShivaPortal(Gtk.Window):
 
         for idx, (title, desc, buttons) in enumerate(cards):
             card = self.make_card(title, desc, buttons)
-            grid.attach(card, idx % 2, idx // 2, 1, 1)
+            grid.attach(card, idx % 3, idx // 3, 1, 1)
 
         root.pack_start(grid, True, True, 0)
 
@@ -632,6 +640,115 @@ class ShivaPortal(Gtk.Window):
             row.pack_start(btn_login, False, False, 0)
             row.pack_start(btn_reg, False, False, 0)
             box.pack_start(row, False, False, 4)
+
+        dlg.show_all()
+        dlg.run()
+        dlg.destroy()
+
+    def on_kde_region(self, _w):
+        dlg = Gtk.Dialog(title="Langue de ShivaOS 45", transient_for=self, flags=0)
+        dlg.set_default_size(340, 220)
+        box = dlg.get_content_area()
+        box.set_spacing(10)
+        box.set_margin_top(14)
+        box.set_margin_bottom(14)
+        box.set_margin_start(16)
+        box.set_margin_end(16)
+
+        lbl = Gtk.Label(label="Choisis la langue du système (effet au prochain login) :", xalign=0)
+        lbl.set_line_wrap(True)
+        box.pack_start(lbl, False, False, 0)
+
+        combo = Gtk.ComboBoxText()
+        locales = [
+            ("fr_FR.UTF-8", "Français (France)"),
+            ("fr_BE.UTF-8", "Français (Belgique)"),
+            ("fr_CH.UTF-8", "Français (Suisse)"),
+            ("en_US.UTF-8", "English (US)"),
+            ("en_GB.UTF-8", "English (UK)"),
+            ("de_DE.UTF-8", "Deutsch"),
+            ("es_ES.UTF-8", "Español"),
+            ("it_IT.UTF-8", "Italiano"),
+            ("nl_BE.UTF-8", "Nederlands (België)"),
+        ]
+        for code, name in locales:
+            combo.append(code, name)
+        combo.set_active(0)
+        box.pack_start(combo, False, False, 0)
+
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        btn_apply = Gtk.Button(label="Appliquer")
+        btn_apply.get_style_context().add_class("btn-primary")
+        btn_adv = Gtk.Button(label="Avancé (KDE)")
+        btn_adv.get_style_context().add_class("btn-secondary")
+
+        def apply_lang(_b):
+            code = combo.get_active_id() or "fr_FR.UTF-8"
+            short = code.split(".")[0]
+            subprocess.Popen(["pkexec", "localectl", "set-locale", f"LANG={code}"])
+            subprocess.Popen(["kwriteconfig6", "--file", "plasma-localerc", "--group", "Formats", "--key", "LANG", code])
+            subprocess.Popen(["kwriteconfig6", "--file", "plasma-localerc", "--group", "Translations", "--key", "LANGUAGE", short])
+            self.set_status(f"Langue OS configurée sur {code} (redémarre ta session).")
+            dlg.destroy()
+
+        btn_apply.connect("clicked", apply_lang)
+        btn_adv.connect("clicked", lambda _b: (subprocess.Popen(["systemsettings", "kcm_regionandlang"]), dlg.destroy()))
+        row.pack_start(btn_apply, False, False, 0)
+        row.pack_start(btn_adv, False, False, 0)
+        box.pack_start(row, False, False, 4)
+
+        dlg.show_all()
+        dlg.run()
+        dlg.destroy()
+
+    def on_keyboard_dialog(self, _w):
+        dlg = Gtk.Dialog(title="Disposition du clavier", transient_for=self, flags=0)
+        dlg.set_default_size(340, 220)
+        box = dlg.get_content_area()
+        box.set_spacing(10)
+        box.set_margin_top(14)
+        box.set_margin_bottom(14)
+        box.set_margin_start(16)
+        box.set_margin_end(16)
+
+        lbl = Gtk.Label(label="Choisis la disposition du clavier :", xalign=0)
+        box.pack_start(lbl, False, False, 0)
+
+        combo = Gtk.ComboBoxText()
+        layouts = [
+            ("fr", "Français (AZERTY)"),
+            ("be", "Belge (AZERTY)"),
+            ("ch", "Suisse (QWERTZ)"),
+            ("us", "Américain (QWERTY)"),
+            ("gb", "Britannique (QWERTY)"),
+            ("de", "Allemand (QWERTZ)"),
+            ("es", "Espagnol (QWERTY)"),
+        ]
+        for code, name in layouts:
+            combo.append(code, name)
+        combo.set_active(0)
+        box.pack_start(combo, False, False, 0)
+
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        btn_apply = Gtk.Button(label="Appliquer")
+        btn_apply.get_style_context().add_class("btn-primary")
+        btn_adv = Gtk.Button(label="Avancé (KDE)")
+        btn_adv.get_style_context().add_class("btn-secondary")
+
+        def apply_layout(_b):
+            code = combo.get_active_id() or "fr"
+            subprocess.Popen(["pkexec", "localectl", "set-x11-keymap", code])
+            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", code])
+            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "Use", "true"])
+            subprocess.Popen(["qdbus6", "org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts.setLayout", "0"])
+            self.set_status(f"Clavier configuré sur {code.upper()}.")
+            dlg.destroy()
+
+        btn_apply.connect("clicked", apply_layout)
+        btn_adv.connect("clicked", lambda _b: (subprocess.Popen(["systemsettings", "kcm_keyboard"]), dlg.destroy()))
+        row.pack_start(btn_apply, False, False, 0)
+        row.pack_start(btn_adv, False, False, 0)
+        box.pack_start(row, False, False, 4)
 
         dlg.show_all()
         dlg.run()

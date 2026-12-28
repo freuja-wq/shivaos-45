@@ -1,116 +1,355 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""ShivaOS 45 Portal — Interface moderne graphite mat (#0f1012) + orange signal (#ff4f1f)."""
 
-# ShivaOS 45 Portal — Assistant graphique tout-en-un (kdialog, zéro terminal requis)
+import os
+import platform
+import subprocess
+import sys
+import threading
 
-if ! command -v kdialog >/dev/null 2>&1; then
-  echo "kdialog est requis pour ShivaOS Portal."
-  exit 1
-fi
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
+except Exception:
+    subprocess.run(
+        ["kdialog", "--title", "ShivaOS 45 — Portal", "--msgbox",
+         "GTK3 introuvable. Utilise /usr/bin/shivaos-kernel-gui ou Konsole."],
+        check=False,
+    )
+    sys.exit(1)
 
-TITLE="ShivaOS 45 — Portal"
+CSS = b"""
+window {
+    background-color: #0f1012;
+    color: #f3f2ee;
+    font-family: "Inter", "Noto Sans", sans-serif;
+}
+.header {
+    background-color: #131518;
+    border-bottom: 1px solid #272a30;
+    padding: 18px 24px;
+}
+.brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #f3f2ee;
+}
+.brand-sub {
+    font-size: 12px;
+    color: #939aa4;
+}
+.ver-pill {
+    background-color: #1a1d21;
+    border: 1px solid #2f343c;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #c8cdd4;
+}
+.card {
+    background-color: #15171a;
+    border: 1px solid #272a30;
+    border-radius: 10px;
+    padding: 16px;
+}
+.card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f3f2ee;
+}
+.card-desc {
+    font-size: 12px;
+    color: #939aa4;
+}
+.btn-primary {
+    background-image: none;
+    background-color: #ff4f1f;
+    color: #ffffff;
+    border: 1px solid #ff4f1f;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.btn-primary:hover {
+    background-color: #ff673d;
+    border-color: #ff673d;
+}
+.btn-secondary {
+    background-image: none;
+    background-color: #1e2126;
+    color: #e6e8ec;
+    border: 1px solid #323740;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.btn-secondary:hover {
+    background-color: #272b32;
+    border-color: #ff4f1f;
+    color: #ffffff;
+}
+.footer {
+    background-color: #121417;
+    border-top: 1px solid #272a30;
+    padding: 10px 24px;
+}
+.status-label {
+    font-size: 11px;
+    font-family: monospace;
+    color: #939aa4;
+}
+.link-btn {
+    background-image: none;
+    background-color: transparent;
+    border: none;
+    color: #c8cdd4;
+    font-size: 12px;
+    padding: 4px 8px;
+}
+.link-btn:hover {
+    color: #ff4f1f;
+}
+"""
 
-while true; do
-  CHOICE="$(kdialog --title "$TITLE" --menu "Bienvenue sur ShivaOS 45\nQue veux-tu installer ou lancer ?" \
-    "apps" "Installer le pack Gaming Flatpak (Heroic, Bottles, ProtonUp-Qt, OBS, Vesktop, RetroArch, Prism)" \
-    "streaming" "Installer le pack Streaming (OBS Studio, Vesktop, Moonlight, Chiaki-ng, Chatterino)" \
-    "battlenet" "Installer Battle.net (via Lutris)" \
-    "kernel" "ShivaOS Kernel Manager (CachyOS BORE / officiel)" \
-    "live" "Activer ShivaOS Live (pseudo + jeu auto + Twitch)" \
-    "livestop" "Désactiver ShivaOS Live" \
-    "update" "Mettre à jour ShivaOS 45 (bootc upgrade)" \
-    "rollback" "Revenir à la version précédente (bootc rollback)" \
-    "wiki" "Ouvrir le Wiki (shivaos.com/wiki.html)" \
-    "discord" "Rejoindre Discord ShivaOS" \
-    2>/dev/null || true)"
+GAMING_FLATPAKS = [
+    "com.heroicgameslauncher.hgl",
+    "com.usebottles.bottles",
+    "net.davidotek.pupgui2",
+    "org.libretro.RetroArch",
+    "dev.vencord.Vesktop",
+    "com.obsproject.Studio",
+    "org.prismlauncher.PrismLauncher",
+]
 
-  [ -z "${CHOICE}" ] && exit 0
+STREAMING_FLATPAKS = [
+    "com.obsproject.Studio",
+    "dev.vencord.Vesktop",
+    "com.moonlight_stream.Moonlight",
+    "io.github.streetpea.Chiaki4deck",
+    "com.chatterino.chatterino",
+]
 
-  case "$CHOICE" in
-    apps)
-      kdialog --title "$TITLE" --yesno "Installer depuis Flathub :\n\n• Heroic Games Launcher (Epic / GOG / Amazon)\n• Bottles\n• ProtonUp-Qt (GE-Proton)\n• RetroArch (Émulation)\n• Vesktop (Discord Wayland)\n• OBS Studio\n• Prism Launcher (Minecraft)\n\nContinuer ?" || continue
-      kdialog --title "$TITLE" --passivepopup "Installation du pack Gaming ShivaOS 45 en cours..." 10 || true
-      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
-      if flatpak install -y flathub \
-        com.heroicgameslauncher.hgl \
-        com.usebottles.bottles \
-        net.davidotek.pupgui2 \
-        org.libretro.RetroArch \
-        dev.vencord.Vesktop \
-        com.obsproject.Studio \
-        org.prismlauncher.PrismLauncher; then
-        kdialog --title "$TITLE" --msgbox "Pack Gaming ShivaOS 45 installé !"
-      else
-        kdialog --title "$TITLE" --error "Certaines applications n'ont pas pu être installées. Vérifie ta connexion Internet."
-      fi
-      ;;
 
-    streaming)
-      kdialog --title "$TITLE" --yesno "Installer le pack Streaming depuis Flathub :\n\n• OBS Studio (capture & stream Twitch/YouTube)\n• Vesktop (Discord fluide sur Wayland)\n• Moonlight (streaming PC local)\n• Chiaki-ng (PlayStation Remote Play)\n• Chatterino (chat Twitch)\n\nContinuer ?" || continue
-      kdialog --title "$TITLE" --passivepopup "Installation du pack Streaming en cours..." 10 || true
-      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
-      if flatpak install -y flathub \
-        com.obsproject.Studio \
-        dev.vencord.Vesktop \
-        com.moonlight_stream.Moonlight \
-        io.github.streetpea.Chiaki4deck \
-        com.chatterino.chatterino; then
-        kdialog --title "$TITLE" --msgbox "Pack Streaming ShivaOS 45 installé !"
-      else
-        kdialog --title "$TITLE" --error "Certaines applications de streaming n'ont pas pu être installées."
-      fi
-      ;;
+class ShivaPortal(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="ShivaOS 45 — Portal")
+        self.set_default_size(820, 560)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
 
-    battlenet)
-      lutris lutris:install/battlenet >/dev/null 2>&1 &
-      kdialog --title "$TITLE" --passivepopup "Ouverture de l'installeur Battle.net dans Lutris..." 5 || true
-      ;;
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
 
-    kernel)
-      /usr/bin/shivaos-kernel-gui || true
-      ;;
+        logo_path = "/usr/share/pixmaps/shivaos-logo.jpg"
+        if os.path.isfile(logo_path):
+            try:
+                self.set_icon_from_file(logo_path)
+            except Exception:
+                pass
 
-    live)
-      if command -v konsole >/dev/null 2>&1; then
-        konsole -e /usr/bin/shivaos-live &
-      else
-        kdialog --title "$TITLE" --error "Konsole introuvable."
-      fi
-      ;;
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(root)
 
-    livestop)
-      /usr/bin/shivaos-live --stop || true
-      kdialog --title "$TITLE" --passivepopup "Statut ShivaOS Live désactivé." 4 || true
-      ;;
+        # Header
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        header.get_style_context().add_class("header")
+        if os.path.isfile(logo_path):
+            try:
+                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(logo_path, 42, 42, True)
+                header.pack_start(Gtk.Image.new_from_pixbuf(pix), False, False, 0)
+            except Exception:
+                pass
 
-    update)
-      kdialog --title "$TITLE" --passivepopup "Recherche de mise à jour ShivaOS 45..." 6 || true
-      if pkexec bootc upgrade; then
-        if kdialog --title "$TITLE" --yesno "Mise à jour prête ! Redémarrer maintenant pour l'appliquer ?"; then
-          systemctl reboot
-        fi
-      else
-        kdialog --title "$TITLE" --error "Échec de la mise à jour (ou aucune mise à jour disponible)."
-      fi
-      ;;
+        title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        t = Gtk.Label(label="SHIVAOS 45", xalign=0)
+        t.get_style_context().add_class("brand-title")
+        s = Gtk.Label(label="Portal · Gaming, Streaming & Système", xalign=0)
+        s.get_style_context().add_class("brand-sub")
+        title_box.pack_start(t, False, False, 0)
+        title_box.pack_start(s, False, False, 0)
+        header.pack_start(title_box, True, True, 0)
 
-    rollback)
-      kdialog --title "$TITLE" --yesno "Revenir au déploiement précédent de ShivaOS ?" || continue
-      if pkexec bootc rollback; then
-        if kdialog --title "$TITLE" --yesno "Rollback prêt ! Redémarrer maintenant ?"; then
-          systemctl reboot
-        fi
-      else
-        kdialog --title "$TITLE" --error "Impossible d'effectuer le rollback."
-      fi
-      ;;
+        kver = Gtk.Label(label=f"Kernel {platform.release()}")
+        kver.get_style_context().add_class("ver-pill")
+        header.pack_end(kver, False, False, 0)
+        root.pack_start(header, False, False, 0)
 
-    wiki)
-      xdg-open https://shivaos.com/wiki.html >/dev/null 2>&1 &
-      ;;
+        # Grid content
+        grid = Gtk.Grid(column_spacing=14, row_spacing=14)
+        grid.set_column_homogeneous(True)
+        grid.set_margin_top(20)
+        grid.set_margin_bottom(20)
+        grid.set_margin_start(24)
+        grid.set_margin_end(24)
 
-    discord)
-      xdg-open https://discord.gg/GcjZeYh77C >/dev/null 2>&1 &
-      ;;
-  esac
-done
+        cards = [
+            (
+                "Pack Gaming",
+                "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS Studio & Prism Launcher.",
+                [("Installer", "primary", self.on_install_gaming)],
+            ),
+            (
+                "Pack Streaming",
+                "OBS Studio, Vesktop (Discord Wayland), Moonlight, Chiaki-ng & Chatterino.",
+                [("Installer", "primary", self.on_install_streaming)],
+            ),
+            (
+                "Battle.net",
+                "Lance l'installeur officiel Blizzard directement dans Lutris.",
+                [("Lancer", "primary", self.on_battlenet)],
+            ),
+            (
+                "Kernel Manager",
+                "Choisir entre le noyau officiel ShivaOS et CachyOS (BORE).",
+                [("Ouvrir", "secondary", self.on_kernel)],
+            ),
+            (
+                "ShivaOS Live",
+                "Affiche ton pseudo, jeu détecté automatiquement et lien Twitch sur shivaos.com.",
+                [
+                    ("Activer", "secondary", self.on_live_start),
+                    ("Arrêter", "secondary", self.on_live_stop),
+                ],
+            ),
+            (
+                "Mises à jour & Rollback",
+                "Mettre à jour ShivaOS 45 de façon atomique ou revenir en arrière en 1 reboot.",
+                [
+                    ("Mettre à jour", "primary", self.on_upgrade),
+                    ("Rollback", "secondary", self.on_rollback),
+                ],
+            ),
+        ]
+
+        for idx, (title, desc, buttons) in enumerate(cards):
+            card = self.make_card(title, desc, buttons)
+            grid.attach(card, idx % 2, idx // 2, 1, 1)
+
+        root.pack_start(grid, True, True, 0)
+
+        # Footer
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        footer.get_style_context().add_class("footer")
+        self.status = Gtk.Label(label="Prêt.", xalign=0)
+        self.status.get_style_context().add_class("status-label")
+        footer.pack_start(self.status, True, True, 0)
+
+        for label, url in [
+            ("Wiki", "https://shivaos.com/wiki.html"),
+            ("Discord", "https://discord.gg/GcjZeYh77C"),
+            ("shivaos.com", "https://shivaos.com"),
+        ]:
+            b = Gtk.Button(label=label)
+            b.get_style_context().add_class("link-btn")
+            b.connect("clicked", lambda _w, u=url: subprocess.Popen(["xdg-open", u]))
+            footer.pack_end(b, False, False, 0)
+
+        root.pack_end(footer, False, False, 0)
+
+    def make_card(self, title, desc, buttons):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        box.get_style_context().add_class("card")
+
+        lbl_t = Gtk.Label(label=title, xalign=0)
+        lbl_t.get_style_context().add_class("card-title")
+        lbl_d = Gtk.Label(label=desc, xalign=0)
+        lbl_d.set_line_wrap(True)
+        lbl_d.get_style_context().add_class("card-desc")
+
+        box.pack_start(lbl_t, False, False, 0)
+        box.pack_start(lbl_d, True, True, 0)
+
+        btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        for text, style, handler in buttons:
+            btn = Gtk.Button(label=text)
+            btn.get_style_context().add_class("btn-primary" if style == "primary" else "btn-secondary")
+            btn.connect("clicked", handler)
+            btn_row.pack_start(btn, False, False, 0)
+        box.pack_end(btn_row, False, False, 0)
+        return box
+
+    def set_status(self, msg):
+        GLib.idle_add(self.status.set_text, msg)
+
+    def run_bg(self, label, cmd, ok_msg, err_msg, reboot_prompt=False):
+        self.set_status(f"{label}...")
+
+        def worker():
+            try:
+                rc = subprocess.call(cmd)
+            except Exception:
+                rc = 1
+            if rc == 0:
+                self.set_status(ok_msg)
+                if reboot_prompt:
+                    GLib.idle_add(self.ask_reboot, ok_msg)
+            else:
+                self.set_status(err_msg)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def ask_reboot(self, msg):
+        dlg = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.INFO,
+            buttons=Gtk.ButtonsType.YES_NO,
+            text=msg,
+        )
+        dlg.format_secondary_text("Redémarrer maintenant pour appliquer ?")
+        resp = dlg.run()
+        dlg.destroy()
+        if resp == Gtk.ResponseType.YES:
+            subprocess.Popen(["systemctl", "reboot"])
+
+    def on_install_gaming(self, _w):
+        cmd = [
+            "bash", "-c",
+            "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
+            "flatpak install -y flathub " + " ".join(GAMING_FLATPAKS),
+        ]
+        self.run_bg("Installation du pack Gaming", cmd, "Pack Gaming installé !", "Erreur lors de l'installation du pack Gaming.")
+
+    def on_install_streaming(self, _w):
+        cmd = [
+            "bash", "-c",
+            "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
+            "flatpak install -y flathub " + " ".join(STREAMING_FLATPAKS),
+        ]
+        self.run_bg("Installation du pack Streaming", cmd, "Pack Streaming installé !", "Erreur lors de l'installation du pack Streaming.")
+
+    def on_battlenet(self, _w):
+        subprocess.Popen(["lutris", "lutris:install/battlenet"])
+        self.set_status("Installeur Battle.net ouvert dans Lutris.")
+
+    def on_kernel(self, _w):
+        subprocess.Popen(["/usr/bin/shivaos-kernel-gui"])
+        self.set_status("ShivaOS Kernel Manager ouvert.")
+
+    def on_live_start(self, _w):
+        subprocess.Popen(["konsole", "-e", "/usr/bin/shivaos-live"])
+        self.set_status("ShivaOS Live lancé.")
+
+    def on_live_stop(self, _w):
+        self.run_bg("Arrêt de ShivaOS Live", ["/usr/bin/shivaos-live", "--stop"], "ShivaOS Live désactivé.", "Erreur lors de l'arrêt.")
+
+    def on_upgrade(self, _w):
+        self.run_bg("Mise à jour ShivaOS 45", ["pkexec", "bootc", "upgrade"], "Mise à jour prête !", "Échec ou aucune mise à jour.", True)
+
+    def on_rollback(self, _w):
+        self.run_bg("Rollback en cours", ["pkexec", "bootc", "rollback"], "Rollback prêt !", "Rollback impossible.", True)
+
+
+if __name__ == "__main__":
+    win = ShivaPortal()
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()

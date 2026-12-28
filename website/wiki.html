@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wiki — ShivaOS 45</title>
+    <meta
+      name="description"
+      content="Documentation officielle ShivaOS 45 : installation, migration 44 vers 45, mises à jour bootc, paquets, kernel custom, manettes, ShivaOS Live et dépannage."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/jpeg" href="./shivaos-logo.jpg" />
+    <link rel="stylesheet" href="./style.css?v=45f" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="wordmark" href="./index.html">
+          <img class="wordmark-logo" src="./shivaos-logo.jpg" width="26" height="26" alt="ShivaOS" />
+          <span>SHIVAOS</span>
+          <span class="wordmark-ver">45</span>
+        </a>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Menu">MENU</button>
+        <nav id="nav-links" class="nav">
+          <a href="./index.html#paquets">Paquets</a>
+          <a href="./index.html#telecharger">Télécharger</a>
+          <a href="./index.html#live">Live</a>
+          <a href="./wiki.html" style="color: var(--ink)">Wiki</a>
+          <a href="https://discord.gg/GcjZeYh77C" target="_blank" rel="noopener">Discord</a>
+          <a href="https://github.com/freuja-wq/shivaos-45" target="_blank" rel="noopener">GitHub</a>
+          <a class="nav-cta" href="./index.html#telecharger">Installer</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" style="padding: 3.5rem 0 2.75rem">
+        <div class="wrap">
+          <div class="eyebrow">Documentation · ShivaOS 45 (bootc)</div>
+          <h1>Wiki ShivaOS 45.</h1>
+          <p class="hero-copy">
+            Tout ce qu’il faut pour installer, mettre à jour, ajouter des paquets, tester un kernel custom
+            ou dépanner ShivaOS 45 (éditions <strong>AMD/Intel</strong> et <strong>NVIDIA</strong>).
+          </p>
+          <div class="hero-meta">
+            <span><a href="#install" class="text-link">01 Installation</a></span>
+            <span><a href="#updates" class="text-link">02 Mises à jour &amp; Rollback</a></span>
+            <span><a href="#paquets" class="text-link">03 Installer des paquets</a></span>
+            <span><a href="#kernel" class="text-link">04 Kernel custom</a></span>
+            <span><a href="#manettes" class="text-link">05 Manettes</a></span>
+            <span><a href="#live" class="text-link">06 ShivaOS Live</a></span>
+            <span><a href="#depannage" class="text-link">07 Dépannage</a></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="install" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">01 / Installation</div>
+            <div>
+              <h2>Installer ou migrer vers ShivaOS 45</h2>
+              <p>Choisis toujours l’image correspondant à ta carte graphique.</p>
+            </div>
+          </div>
+
+          <div class="index-list">
+            <div class="index-row">
+              <div class="index-cat">
+                Depuis une clé USB
+                <span>UEFI · ISO Anaconda</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  Copie <code>shivaos-45.iso</code> (AMD/Intel) ou <code>shivaos-45-nvidia.iso</code> (RTX 2000–5000)
+                  sur une clé <strong>Ventoy</strong> (ou flash via Rufus / BalenaEtcher). Démarre en <strong>UEFI</strong>,
+                  sélectionne le disque, crée ton utilisateur, puis clique sur <strong>Begin Installation</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div class="index-row">
+              <div class="index-cat">
+                Migrer depuis ShivaOS 44
+                <span>Garde /home &amp; jeux</span>
+              </div>
+              <div>
+                <p class="index-desc">Aucune réinstallation nécessaire — bascule directement puis redémarre :</p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span>AMD / Intel</span>
+                    <button class="copy-btn" data-copy-target="wk-sw-amd" type="button">COPIER</button>
+                  </div>
+                  <pre id="wk-sw-amd">sudo bootc switch quay.io/freuja/shivaos:latest
+systemctl reboot</pre>
+                </div>
+                <div class="cmd" style="margin-top: 0.75rem">
+                  <div class="cmd-head">
+                    <span>NVIDIA (RTX 2000–5000)</span>
+                    <button class="copy-btn" data-copy-target="wk-sw-nv" type="button">COPIER</button>
+                  </div>
+                  <pre id="wk-sw-nv">sudo bootc switch quay.io/freuja/shivaos-nvidia:latest
+systemctl reboot</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="updates" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">02 / Mises à jour</div>
+            <div>
+              <h2>Mises à jour atomiques &amp; rollback</h2>
+              <p>Les mises à jour ne cassent jamais le système actif : elles s’appliquent au redémarrage.</p>
+            </div>
+          </div>
+
+          <div class="cmd">
+            <div class="cmd-head">
+              <span>bash</span>
+              <button class="copy-btn" data-copy-target="wk-upd" type="button">COPIER</button>
+            </div>
+            <pre id="wk-upd">bootc status          # Voir l'image active et le déploiement précédent
+sudo bootc upgrade    # Télécharger la dernière ShivaOS 45
+systemctl reboot      # Appliquer au redémarrage
+
+sudo bootc rollback   # Revenir instantanément à la version précédente</pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="paquets" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">03 / Paquets</div>
+            <div>
+              <h2>Installer des applications &amp; paquets</h2>
+              <p>Privilégie toujours Flatpak / Discover ou Distrobox. Utilise <code>rpm-ostree</code> uniquement pour un outil système.</p>
+            </div>
+          </div>
+
+          <div class="index-list">
+            <div class="index-row">
+              <div class="index-cat">
+                Applis graphiques
+                <span>Recommandé · 1 clic</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  Ouvre <strong>Discover</strong> (ou utilise <code>flatpak</code>) pour installer Discord, OBS, Heroic,
+                  Bottles, ProtonUp-Qt, RetroArch, Prism Launcher, Spotify, Chrome, etc.
+                </p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span>bash</span>
+                    <button class="copy-btn" data-copy-target="wk-flat" type="button">COPIER</button>
+                  </div>
+                  <pre id="wk-flat">flatpak install flathub com.heroicgameslauncher.hgl
+flatpak update</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="index-row">
+              <div class="index-cat">
+                Distrobox
+                <span>Ubuntu · Arch · Fedora</span>
+              </div>
+              <div>
+                <p class="index-desc">Crée un environnement complet sans toucher à l’OS principal :</p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span>bash</span>
+                    <button class="copy-btn" data-copy-target="wk-dbox" type="button">COPIER</button>
+                  </div>
+                  <pre id="wk-dbox">distrobox create --name dev --image fedora:45
+distrobox enter dev</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="index-row">
+              <div class="index-cat">
+                Paquet système (layering)
+                <span>rpm-ostree</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  Les paquets ajoutés avec <code>rpm-ostree install</code> sont <strong>conservés et mis à jour
+                  automatiquement</strong> depuis Fedora / RPM Fusion / COPR à chaque <code>bootc upgrade</code>.
+                </p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span>bash</span>
+                    <button class="copy-btn" data-copy-target="wk-rpm" type="button">COPIER</button>
+                  </div>
+                  <pre id="wk-rpm">rpm-ostree install &lt;nom-du-paquet&gt;
+systemctl reboot
+
+# Retirer un paquet ajouté :
+rpm-ostree uninstall &lt;nom-du-paquet&gt;</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="kernel" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">04 / Kernel custom</div>
+            <div>
+              <h2>Installer un kernel gaming custom (avancé)</h2>
+              <p>
+                Si tu veux tester un noyau alternatif (ex. <strong>CachyOS BORE</strong> via COPR),
+                vérifie d’abord que ton CPU gère <strong>x86-64-v3</strong> et désactive Secure Boot (ou signe MOK).
+              </p>
+            </div>
+          </div>
+
+          <div class="cmd">
+            <div class="cmd-head">
+              <span>bash — optionnel</span>
+              <button class="copy-btn" data-copy-target="wk-kern" type="button">COPIER</button>
+            </div>
+            <pre id="wk-kern"># 1. Vérifier compatibilité x86-64-v3
+/lib64/ld-linux-x86-64.so.2 --help | grep "(supported, searched)"
+
+# 2. Activer le dépôt COPR du noyau custom
+sudo curl -fsSL https://copr.fedorainfracloud.org/coprs/bieszczaders/kernel-cachyos/repo/fedora-$(rpm -E %fedora)/bieszczaders-kernel-cachyos-fedora-$(rpm -E %fedora).repo \
+  -o /etc/yum.repos.d/cachyos.repo
+
+# 3. Remplacer le noyau (reste suivi via le repo COPR tant qu'il est compatible)
+rpm-ostree override remove kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra \
+  --install kernel-cachyos
+systemctl reboot
+
+# Revenir à tout moment au noyau officiel ShivaOS :
+rpm-ostree override reset kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra
+systemctl reboot</pre>
+          </div>
+          <p class="hint">
+            <strong>Attention :</strong> sur l’édition <strong>NVIDIA</strong>, un noyau custom tiers peut casser le module
+            NVIDIA signé — garde toujours le noyau officiel si tu n’en as pas un besoin précis. Tant que le dépôt COPR est
+            actif, <code>rpm-ostree</code> mettra le kernel custom à jour ; en cas d’erreur lors d’un upgrade majeur,
+            lance simplement <code>rpm-ostree override reset</code> ou <code>sudo bootc rollback</code>.
+          </p>
+        </div>
+      </section>
+
+      <section id="manettes" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">05 / Manettes</div>
+            <div>
+              <h2>Manettes &amp; périphériques</h2>
+              <p>DualSense, DualShock 4, Switch Pro, 8BitDo et Xbox fonctionnent nativement.</p>
+            </div>
+          </div>
+
+          <div class="index-list">
+            <div class="index-row">
+              <div class="index-cat">
+                Test rapide
+                <span>evtest</span>
+              </div>
+              <div>
+                <p class="index-desc">Branche ou appaire ta manette en Bluetooth puis vérifie ses boutons/sticks :</p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span>bash</span>
+                    <button class="copy-btn" data-copy-target="wk-pad" type="button">COPIER</button>
+                  </div>
+                  <pre id="wk-pad">evtest
+dualsensectl info   # Batterie &amp; réglages PS5 DualSense</pre>
+                </div>
+              </div>
+            </div>
+            <div class="index-row">
+              <div class="index-cat">
+                RGB, souris &amp; Logitech
+                <span>Inclus</span>
+              </div>
+              <div>
+                <p class="index-desc">
+                  <strong>OpenRGB</strong> (RGB), <strong>Piper</strong> (souris gaming) et <strong>Solaar</strong>
+                  (périphériques Logitech) sont déjà prêts.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="live" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">06 / ShivaOS Live</div>
+            <div>
+              <h2>Apparaître sur shivaos.com</h2>
+              <p>100 % optionnel (opt-in) — détecte automatiquement ton jeu Steam/Proton, Battle.net ou Heroic.</p>
+            </div>
+          </div>
+
+          <div class="cmd">
+            <div class="cmd-head">
+              <span>bash</span>
+              <button class="copy-btn" data-copy-target="wk-live" type="button">COPIER</button>
+            </div>
+            <pre id="wk-live"># Déjà intégré dans ShivaOS 45 :
+shivaos-live
+
+# Désactiver / retirer son statut immédiatement :
+shivaos-live --stop</pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="depannage" class="band">
+        <div class="wrap">
+          <div class="band-head">
+            <div class="band-idx">07 / Dépannage</div>
+            <div>
+              <h2>Vérifications rapides</h2>
+              <p>Les commandes les plus utiles avant de poster un ticket sur Discord.</p>
+            </div>
+          </div>
+
+          <div class="cmd">
+            <div class="cmd-head">
+              <span>bash</span>
+              <button class="copy-btn" data-copy-target="wk-dbg" type="button">COPIER</button>
+            </div>
+            <pre id="wk-dbg">fastfetch                 # Résumé complet + GPU + Vulkan + manettes
+vulkaninfo --summary      # Vérifier le pilote Vulkan actif
+nvidia-smi                # (Édition NVIDIA uniquement)
+bootc status              # État de l'image active et du rollback</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div>© 2026 <strong style="color: var(--ink)">SHIVAOS</strong> — Wiki officiel</div>
+        <div class="footer-links">
+          <a href="./index.html">Accueil</a>
+          <a href="./index.html#telecharger">Télécharger</a>
+          <a href="https://discord.gg/GcjZeYh77C" target="_blank" rel="noopener">Discord</a>
+          <a href="https://github.com/freuja-wq/shivaos-45" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js?v=45f"></script>
+  </body>
+</html>

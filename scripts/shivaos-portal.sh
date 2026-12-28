@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """ShivaOS 45 Portal — Interface moderne graphite mat (#0f1012) + orange signal (#ff4f1f)."""
 
+import json
 import os
 import platform
 import subprocess
 import sys
 import threading
+import urllib.request
 
 try:
     import gi
@@ -238,6 +240,14 @@ class ShivaPortal(Gtk.Window):
                     ("Rollback", "secondary", self.on_rollback),
                 ],
             ),
+            (
+                "Annonces & À propos",
+                "Dernières nouveautés, versions et infos système ShivaOS 45 (en direct depuis shivaos.com).",
+                [
+                    ("Annonces", "secondary", self.on_announcements),
+                    ("À propos", "secondary", self.on_about),
+                ],
+            ),
         ]
 
         for idx, (title, desc, buttons) in enumerate(cards):
@@ -377,6 +387,55 @@ class ShivaPortal(Gtk.Window):
 
     def on_rollback(self, _w):
         self.run_bg("Rollback en cours", ["pkexec", "bootc", "rollback"], "Rollback prêt !", "Rollback impossible.", True)
+
+    def on_announcements(self, _w):
+        self.set_status("Chargement des annonces ShivaOS...")
+
+        def worker():
+            try:
+                with urllib.request.urlopen("https://shivaos.com/config.json", timeout=8) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                ver = data.get("version", "45")
+                upd = data.get("updatedAt", "—")
+                entries = data.get("changelog", [])
+                if entries:
+                    lines = [f"• {e.get('date', '')} — {e.get('title', '')}\n  {e.get('notes', '')}" for e in entries[:5]]
+                    body = "\n\n".join(lines)
+                else:
+                    body = f"ShivaOS {ver} est à jour ({upd}).\nRejoins Discord pour toutes les annonces en direct."
+                title = f"Annonces ShivaOS {ver} ({upd})"
+            except Exception:
+                title = "Annonces ShivaOS 45"
+                body = "Impossible de joindre shivaos.com pour le moment.\nVérifie ta connexion ou consulte Discord."
+            GLib.idle_add(self.show_info, title, body)
+            self.set_status("Prêt.")
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def on_about(self, _w):
+        body = (
+            f"ShivaOS 45 — KDE Plasma 6 Gaming (bootc immuable)\n"
+            f"Noyau actif : {platform.release()}\n"
+            f"Architecture : {platform.machine()}\n\n"
+            f"Images :\n"
+            f"• AMD / Intel : quay.io/freuja/shivaos:latest\n"
+            f"• NVIDIA : quay.io/freuja/shivaos-nvidia:latest\n\n"
+            f"Site : https://shivaos.com\n"
+            f"Discord : https://discord.gg/GcjZeYh77C"
+        )
+        self.show_info("À propos de ShivaOS 45", body)
+
+    def show_info(self, title, body):
+        dlg = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.INFO,
+            buttons=Gtk.ButtonsType.OK,
+            text=title,
+        )
+        dlg.format_secondary_text(body)
+        dlg.run()
+        dlg.destroy()
 
 
 if __name__ == "__main__":

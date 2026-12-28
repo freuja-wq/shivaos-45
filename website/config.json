@@ -1,0 +1,15 @@
+{
+  "brand": "ShivaOS",
+  "version": "45",
+  "fedoraVersion": "45",
+  "updatedAt": "2026-12-28",
+  "isoStatus": "Bientôt disponible",
+  "isoUrl": "",
+  "isoSize": "À définir",
+  "isoSha256": "À définir après génération de l'image",
+  "imageRef": "quay.io/freuja/shivaos:latest",
+  "scriptUrl": "https://shivaos.com/fedora/setup-gaming.sh",
+  "repoUrl": "https://github.com/freuja-wq/shivaos-community",
+  "discordUrl": "https://discord.gg/GcjZeYh77C",
+  "facebookUrl": "https://www.facebook.com/profile.php?id=61560843292345"
+}

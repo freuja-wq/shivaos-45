@@ -47,7 +47,7 @@ RUN cat > /usr/share/applications/shivaos-discord.desktop <<'EOF'
 Name=ShivaOS Discord
 Comment=Rejoindre la communauté Discord ShivaOS
 Exec=xdg-open https://discord.gg/GcjZeYh77C
-Icon=internet-chat
+Icon=/usr/share/pixmaps/shivaos-logo.jpg
 Terminal=false
 Type=Application
 Categories=Network;
@@ -70,10 +70,21 @@ RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS
 # 4. Boot graphique garanti (plasmalogin / Fedora 45 KDE Plasma 6)
 RUN systemctl set-default graphical.target || true
 RUN systemctl enable plasmalogin.service || systemctl enable sddm.service || true
-RUN mkdir -p /etc/skel/.config/autostart
+
+# 4b. Nettoyage visuel Bazzite (annonces, fond d'écran, icônes Start/logo, splash KDE)
+RUN rm -f /etc/xdg/autostart/*announcement*.desktop /etc/xdg/autostart/*bazzite*.desktop /etc/xdg/autostart/*fcitx*.desktop 2>/dev/null || true
+RUN find /usr/share/wallpapers -iname "*bazzite*" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jxl" \) \
+      -exec sh -c 'cp /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg "$1"' _ {} \; 2>/dev/null || true
+RUN find /usr/share/icons /usr/share/plasma -iname "*bazzite*" -type f -name "*.png" \
+      -exec sh -c 'cp /usr/share/pixmaps/shivaos-plymouth.png "$1"' _ {} \; 2>/dev/null || true
+RUN find /usr/share/plasma/look-and-feel -path "*splash*" -type f -name "*.png" \
+      -exec sh -c 'cp /usr/share/pixmaps/shivaos-plymouth.png "$1"' _ {} \; 2>/dev/null || true
+
+# Auto-application au 1er login (pour NOUVEAUX ET EXISTANTS utilisateurs via /etc/xdg/autostart)
+RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-applied"
+STAMP="${HOME}/.config/.shivaos-45-branded-v2"
 [ -f "$STAMP" ] && exit 0
 if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
   plasma-apply-colorscheme BreezeDark || true
@@ -81,11 +92,22 @@ fi
 if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -f /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg ]; then
   plasma-apply-wallpaperimage /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg || true
 fi
+# Remplace aussi l'icône du bouton Menu Démarrer (Kickoff) par le logo S ShivaOS
+if command -v qdbus6 >/dev/null 2>&1; then
+  qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+    panels().forEach(p => p.widgets().forEach(w => {
+      if (w.type === "org.kde.plasma.kickoff") {
+        w.currentConfigGroup = ["General"];
+        w.writeConfig("icon", "/usr/share/pixmaps/shivaos-plymouth.png");
+      }
+    }));
+  ' >/dev/null 2>&1 || true
+fi
 mkdir -p "${HOME}/.config"
 touch "$STAMP"
 EOF
 RUN chmod 0755 /usr/bin/shivaos-firstboot-kde
-RUN cat > /etc/skel/.config/autostart/shivaos-firstboot-kde.desktop <<'EOF'
+RUN cat > /etc/xdg/autostart/shivaos-firstboot-kde.desktop <<'EOF'
 [Desktop Entry]
 Name=ShivaOS First Boot Setup
 Exec=/usr/bin/shivaos-firstboot-kde

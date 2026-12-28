@@ -10,20 +10,10 @@ fi
 
 TITLE="ShivaOS 45 — Portal"
 
-install_flatpak() {
-  local id="$1"
-  local label="$2"
-  kdialog --title "$TITLE" --passivepopup "Installation de ${label}..." 6 || true
-  if flatpak install -y flathub "$id"; then
-    kdialog --title "$TITLE" --msgbox "${label} installé avec succès !"
-  else
-    kdialog --title "$TITLE" --error "Impossible d'installer ${label}."
-  fi
-}
-
 while true; do
   CHOICE="$(kdialog --title "$TITLE" --menu "Bienvenue sur ShivaOS 45\nQue veux-tu installer ou lancer ?" \
     "apps" "Installer le pack Gaming Flatpak (Heroic, Bottles, ProtonUp-Qt, OBS, Vesktop, RetroArch, Prism)" \
+    "streaming" "Installer le pack Streaming (OBS Studio, Vesktop, Moonlight, Chiaki-ng, Chatterino)" \
     "battlenet" "Installer Battle.net (via Lutris)" \
     "kernel" "ShivaOS Kernel Manager (CachyOS BORE / officiel)" \
     "live" "Activer ShivaOS Live (pseudo + jeu auto + Twitch)" \
@@ -52,6 +42,22 @@ while true; do
         kdialog --title "$TITLE" --msgbox "Pack Gaming ShivaOS 45 installé !"
       else
         kdialog --title "$TITLE" --error "Certaines applications n'ont pas pu être installées. Vérifie ta connexion Internet."
+      fi
+      ;;
+
+    streaming)
+      kdialog --title "$TITLE" --yesno "Installer le pack Streaming depuis Flathub :\n\n• OBS Studio (capture & stream Twitch/YouTube)\n• Vesktop (Discord fluide sur Wayland)\n• Moonlight (streaming PC local)\n• Chiaki-ng (PlayStation Remote Play)\n• Chatterino (chat Twitch)\n\nContinuer ?" || continue
+      kdialog --title "$TITLE" --passivepopup "Installation du pack Streaming en cours..." 10 || true
+      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+      if flatpak install -y flathub \
+        com.obsproject.Studio \
+        dev.vencord.Vesktop \
+        com.moonlight_stream.Moonlight \
+        io.github.streetpea.Chiaki4deck \
+        com.chatterino.chatterino; then
+        kdialog --title "$TITLE" --msgbox "Pack Streaming ShivaOS 45 installé !"
+      else
+        kdialog --title "$TITLE" --error "Certaines applications de streaming n'ont pas pu être installées."
       fi
       ;;
 

@@ -14,7 +14,14 @@ RUN dnf install -y python3-gobject gtk3 \
 COPY scripts/shivaos-portal.sh /usr/bin/shivaos-portal
 COPY scripts/shivaos-live.sh /usr/bin/shivaos-live
 COPY scripts/shivaos-kernel-gui.sh /usr/bin/shivaos-kernel-gui
-RUN chmod 0755 /usr/bin/shivaos-portal /usr/bin/shivaos-live /usr/bin/shivaos-kernel-gui
+COPY scripts/shivaos-account-sync.sh /usr/bin/shivaos-account-sync
+RUN chmod 0755 /usr/bin/shivaos-portal /usr/bin/shivaos-live /usr/bin/shivaos-kernel-gui /usr/bin/shivaos-account-sync
+
+# Synchro automatique de l'avatar / compte ShivaOS (au login + toutes les 15 min)
+RUN mkdir -p /usr/lib/systemd/user/timers.target.wants \
+    && printf '[Unit]\nDescription=Synchro compte et avatar ShivaOS 45\n\n[Service]\nType=oneshot\nExecStart=/usr/bin/shivaos-account-sync\n' > /usr/lib/systemd/user/shivaos-account-sync.service \
+    && printf '[Unit]\nDescription=Timer synchro compte et avatar ShivaOS 45\n\n[Timer]\nOnStartupSec=30s\nOnUnitActiveSec=15min\n\n[Install]\nWantedBy=timers.target\n' > /usr/lib/systemd/user/shivaos-account-sync.timer \
+    && ln -sf ../shivaos-account-sync.timer /usr/lib/systemd/user/timers.target.wants/shivaos-account-sync.timer
 
 # 2. Optimisations système & configs ShivaOS 45
 COPY configs/99-gaming.conf /usr/lib/sysctl.d/99-shivaos-gaming.conf

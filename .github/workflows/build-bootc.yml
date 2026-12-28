@@ -32,7 +32,7 @@ jobs:
             edition: "KDE Gaming"
           - name: nvidia
             image: freuja/shivaos-nvidia
-            base: ghcr.io/ublue-os/aurora-nvidia-open:latest
+            base: ghcr.io/ublue-os/bazzite-nvidia-open:stable
             edition: "KDE Gaming NVIDIA"
 
     steps:

@@ -6,4 +6,9 @@ lang fr_FR.UTF-8
 keyboard --xlayouts='fr'
 timezone Europe/Paris --utc
 network --bootproto=dhcp --activate
+%post --erroronfail
+if [ -d /boot/loader/entries ]; then
+  sed -i -E 's/^title[[:space:]]+Bazzite/title ShivaOS 45/I' /boot/loader/entries/*.conf || true
+fi
+%end
 """

@@ -49,8 +49,9 @@ EOF
 RUN cp /usr/share/applications/shivaos-discord.desktop /etc/skel/Desktop/ShivaOS-Discord.desktop \
     && chmod +x /etc/skel/Desktop/ShivaOS-Discord.desktop
 
-# 4. Identité ShivaOS 45 dans /etc/os-release (ID=fedora conservé pour compatibilité)
+# 4. Identité ShivaOS 45 dans /etc/os-release (ID=fedora requis par bootc-image-builder et dnf)
 RUN sed -i \
+      -e 's/^ID=.*/ID=fedora/' \
       -e 's/^NAME=.*/NAME="ShivaOS"/' \
       -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"ShivaOS ${FEDORA_VER} (${EDITION})\"/" \
       -e 's|^HOME_URL=.*|HOME_URL="https://shivaos.com/"|' \

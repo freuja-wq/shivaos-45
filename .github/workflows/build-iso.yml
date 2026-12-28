@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-iso:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
 
     steps:
@@ -29,12 +29,15 @@ jobs:
 
       - name: Build Anaconda ISO with bootc-image-builder
         run: |
-          mkdir -p output
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo mkdir -p output
           sudo podman run \
             --rm \
             --privileged \
             --pull=newer \
-            --security-opt label=type:unconfined_t \
+            --security-opt label=disable \
+            --security-opt apparmor=unconfined \
+            --security-opt seccomp=unconfined \
             -v "$(pwd)/bootc/iso.toml:/config.toml:ro" \
             -v "$(pwd)/output:/output" \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
@@ -44,6 +47,7 @@ jobs:
             --config /config.toml \
             --use-librepo=True \
             "${{ github.event.inputs.image_ref }}"
+          sudo chown -R "$USER:$USER" output
 
       - name: Rename ISO and generate SHA256
         run: |

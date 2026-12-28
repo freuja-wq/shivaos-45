@@ -56,3 +56,38 @@ jobs:
           image: ${{ env.IMAGE_NAME }}
           tags: ${{ env.FEDORA_VER }} latest
           registry: ${{ env.REGISTRY }}
+
+      - name: Notify Discord (#annonces)
+        if: always() && env.DISCORD_WEBHOOK_URL != ''
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "$JOB_STATUS" = "success" ]; then
+            export COLOR=3908740
+            export TITLE="ShivaOS ${{ env.FEDORA_VER }} — Nouvelle image bootc disponible"
+            export DESC="L'image \`quay.io/${{ env.IMAGE_NAME }}:latest\` (et \`:${{ env.FEDORA_VER }}\`) vient d'être publiée.\n\nMise à jour : \`sudo bootc upgrade && systemctl reboot\`"
+          else
+            export COLOR=16731935
+            export TITLE="ShivaOS ${{ env.FEDORA_VER }} — Échec du build bootc"
+            export DESC="Le workflow GitHub Actions a échoué : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+          python3 -c '
+          import json, os, urllib.request
+          payload = {
+              "username": "ShivaOS Bot",
+              "embeds": [{
+                  "title": os.environ["TITLE"],
+                  "description": os.environ["DESC"],
+                  "color": int(os.environ["COLOR"]),
+                  "footer": {"text": "ShivaOS 45 · GitHub Actions"}
+              }]
+          }
+          req = urllib.request.Request(
+              os.environ["DISCORD_WEBHOOK_URL"],
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json", "User-Agent": "ShivaOS-CI"}
+          )
+          urllib.request.urlopen(req, timeout=15)
+          '
+        shell: bash

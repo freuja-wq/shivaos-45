@@ -15,7 +15,7 @@ RUN dnf install -y \
     && dnf clean all
 
 # 2. Gaming, pilotes Vulkan/Mesa, manettes, périphériques et outils
-RUN dnf install -y --skip-unavailable \
+RUN dnf install -y --skip-unavailable --skip-broken \
       steam \
       lutris \
       gamescope \

@@ -7,6 +7,10 @@ on:
         description: "Image bootc source"
         required: true
         default: "quay.io/freuja/shivaos:45"
+      iso_name:
+        description: "Nom du fichier ISO de sortie (sans .iso)"
+        required: true
+        default: "shivaos-45"
 
 jobs:
   build-iso:
@@ -53,19 +57,20 @@ jobs:
         run: |
           ISO_PATH="$(find output -name '*.iso' | head -n 1)"
           test -n "$ISO_PATH"
-          mv "$ISO_PATH" output/shivaos-45.iso
+          ISO_BASE="${{ github.event.inputs.iso_name }}"
+          mv "$ISO_PATH" "output/${ISO_BASE}.iso"
           cd output
-          sha256sum shivaos-45.iso > shivaos-45.iso.sha256
-          ls -lh shivaos-45.iso shivaos-45.iso.sha256
-          cat shivaos-45.iso.sha256
+          sha256sum "${ISO_BASE}.iso" > "${ISO_BASE}.iso.sha256"
+          ls -lh "${ISO_BASE}.iso" "${ISO_BASE}.iso.sha256"
+          cat "${ISO_BASE}.iso.sha256"
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shivaos-45-iso
+          name: ${{ github.event.inputs.iso_name }}-iso
           path: |
-            output/shivaos-45.iso
-            output/shivaos-45.iso.sha256
+            output/${{ github.event.inputs.iso_name }}.iso
+            output/${{ github.event.inputs.iso_name }}.iso.sha256
           retention-days: 14
 
       - name: Notify Discord (#annonces)
@@ -74,11 +79,12 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           JOB_STATUS: ${{ job.status }}
         run: |
+          ISO_BASE="${{ github.event.inputs.iso_name }}"
           if [ "$JOB_STATUS" = "success" ]; then
-            SHA="$(awk '{print $1}' output/shivaos-45.iso.sha256 2>/dev/null || echo 'n/a')"
+            SHA="$(awk '{print $1}' "output/${ISO_BASE}.iso.sha256" 2>/dev/null || echo 'n/a')"
             export COLOR=3908740
-            export TITLE="ShivaOS 45 — Nouvelle ISO prête"
-            export DESC="L'ISO \`shivaos-45.iso\` est générée.\n**SHA256** : \`${SHA}\`\nRun : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            export TITLE="ShivaOS 45 — Nouvelle ISO prête (${ISO_BASE}.iso)"
+            export DESC="L'ISO \`${ISO_BASE}.iso\` est générée.\n**SHA256** : \`${SHA}\`\nRun : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           else
             export COLOR=16731935
             export TITLE="ShivaOS 45 — Échec du build ISO"

@@ -111,7 +111,17 @@
           <a href="./wiki.html">Wiki</a>
           <a data-link="discord" href="https://discord.gg/GcjZeYh77C" target="_blank" rel="noopener">Discord</a>
           <a data-link="repo" href="https://github.com/freuja-wq/shivaos-45" target="_blank" rel="noopener">GitHub</a>
-          <a href="./en/" hreflang="en" style="color:var(--accent,#ff4f1f);font-weight:700;">EN</a>
+          <select aria-label="Language" onchange="if(this.value)location.href=this.value;" style="background:#15171a;color:#f3f2ee;border:1px solid #2f343c;border-radius:6px;padding:0.25rem 0.45rem;font-size:0.78rem;cursor:pointer;">
+            <option value="/" selected>FR · Français</option>
+            <option value="/en/">EN · English</option>
+            <option value="/es/">ES · Español</option>
+            <option value="/de/">DE · Deutsch</option>
+            <option value="/it/">IT · Italiano</option>
+            <option value="/nl/">NL · Nederlands</option>
+            <option value="/ja/">JA · 日本語</option>
+            <option value="/ko/">KO · 한국어</option>
+            <option value="/zh/">ZH · 简体中文</option>
+          </select>
           <a class="nav-cta" href="#telecharger">Installer</a>
         </nav>
       </div>
@@ -266,6 +276,7 @@
                   le store graphique <strong>Bazaar</strong> inclus : launchers additionnels, émulation, Discord Wayland et streaming.
                 </p>
                 <div class="pkg-row">
+                  <span class="pkg">cedelia-browser</span>
                   <span class="pkg">Heroic</span>
                   <span class="pkg">Bottles</span>
                   <span class="pkg">ProtonUp-Qt</span>

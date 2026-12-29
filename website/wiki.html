@@ -132,7 +132,11 @@ systemctl reboot</pre>
 sudo bootc upgrade    # Télécharger la dernière ShivaOS 45
 systemctl reboot      # Appliquer au redémarrage
 
-sudo bootc rollback   # Revenir instantanément à la version précédente</pre>
+sudo bootc rollback   # Revenir instantanément à la version précédente
+
+# Revenir vers une image Fedora Kinoite classique (si besoin) :
+sudo bootc switch quay.io/fedora/fedora-kinoite:45
+systemctl reboot</pre>
           </div>
         </div>
       </section>
@@ -143,7 +147,7 @@ sudo bootc rollback   # Revenir instantanément à la version précédente</pre>
             <div class="band-idx">03 / Paquets</div>
             <div>
               <h2>Installer des applications &amp; paquets</h2>
-              <p>Privilégie toujours Flatpak / Discover ou Distrobox. Utilise <code>rpm-ostree</code> uniquement pour un outil système.</p>
+              <p>Privilégie toujours <strong>ShivaOS Portal</strong>, <strong>Bazaar</strong> (Flatpak) ou Distrobox. Utilise <code>rpm-ostree</code> uniquement pour un outil système.</p>
             </div>
           </div>
 
@@ -155,8 +159,9 @@ sudo bootc rollback   # Revenir instantanément à la version précédente</pre>
               </div>
               <div>
                 <p class="index-desc">
-                  Ouvre <strong>Discover</strong> (ou utilise <code>flatpak</code>) pour installer Discord, OBS, Heroic,
-                  Bottles, ProtonUp-Qt, RetroArch, Prism Launcher, Spotify, Chrome, etc.
+                  Ouvre <strong>ShivaOS Portal</strong> (packs Gaming, Streaming, Navigateurs Firefox/Brave/Chrome/Edge)
+                  ou le store graphique <strong>Bazaar</strong> (Flatpak / Flathub) pour installer Heroic, Bottles,
+                  ProtonUp-Qt, RetroArch, Vesktop, OBS Studio, Prism Launcher, Moonlight, Chiaki-ng, Chatterino, etc.
                 </p>
                 <div class="cmd">
                   <div class="cmd-head">
@@ -270,30 +275,26 @@ systemctl reboot</pre>
           <div class="index-list">
             <div class="index-row">
               <div class="index-cat">
-                Test rapide
-                <span>evtest</span>
+                Support intégré
+                <span>Préinstallé</span>
               </div>
               <div>
-                <p class="index-desc">Branche ou appaire ta manette en Bluetooth puis vérifie ses boutons/sticks :</p>
-                <div class="cmd">
-                  <div class="cmd-head">
-                    <span>bash</span>
-                    <button class="copy-btn" data-copy-target="wk-pad" type="button">COPIER</button>
-                  </div>
-                  <pre id="wk-pad">evtest
-dualsensectl info   # Batterie &amp; réglages PS5 DualSense</pre>
-                </div>
+                <p class="index-desc">
+                  Les règles et pilotes suivants sont déjà intégrés dans les deux éditions (AMD/Intel et NVIDIA) :
+                  <code>steam-devices</code>, <code>game-devices-udev</code>, <code>kmod-xone</code> (Xbox USB / dongle sans fil)
+                  et <code>terra-bluez</code> (Bluetooth 64 &amp; 32 bits).
+                </p>
               </div>
             </div>
             <div class="index-row">
               <div class="index-cat">
-                RGB, souris &amp; Logitech
-                <span>Inclus</span>
+                Langue &amp; Clavier
+                <span>ShivaOS Portal</span>
               </div>
               <div>
                 <p class="index-desc">
-                  <strong>OpenRGB</strong> (RGB), <strong>Piper</strong> (souris gaming) et <strong>Solaar</strong>
-                  (périphériques Logitech) sont déjà prêts.
+                  Change ta langue système ou la disposition de ton clavier (FR, BE, CH, US, GB, DE, ES…) en 1 clic
+                  depuis la carte <strong>Langue &amp; Clavier</strong> de <strong>ShivaOS Portal</strong>, sans terminal.
                 </p>
               </div>
             </div>

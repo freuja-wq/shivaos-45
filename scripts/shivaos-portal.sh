@@ -81,6 +81,11 @@ window {
     background-color: #ff673d;
     border-color: #ff673d;
 }
+.btn-primary:disabled {
+    background-color: #2f343c;
+    border-color: #2f343c;
+    color: #8c939e;
+}
 .btn-secondary {
     background-image: none;
     background-color: #1e2126;
@@ -243,12 +248,13 @@ class ShivaPortal(Gtk.Window):
             ),
             (
                 "Navigateurs web",
-                "Installe ton navigateur en 1 clic via Flathub (Firefox, Brave, Chrome ou Edge). Cedelia arrivera dès sa build Linux.",
+                "Installe ton navigateur en 1 clic (Firefox, Brave, Chrome, Edge) ou ouvre la Suite Cedelia (Mail, Cloud, Pass...).",
                 [
                     ("Firefox", "primary", self.on_install_firefox),
                     ("Brave", "secondary", self.on_install_brave),
                     ("Chrome", "secondary", self.on_install_chrome),
                     ("Edge", "secondary", self.on_install_edge),
+                    ("Cedelia", "secondary", self.on_cedelia_suite),
                 ],
             ),
             (
@@ -392,9 +398,16 @@ class ShivaPortal(Gtk.Window):
 
         GLib.timeout_add(120, pulse)
 
-        def append_line(line):
-            end_it = buf.get_end_iter()
-            buf.insert(end_it, line)
+        def append_chunk(text):
+            if "\r" in text:
+                parts = text.split("\r")
+                # Remplace la dernière ligne courante sur retour chariot (\r)
+                end_it = buf.get_end_iter()
+                line_start = buf.get_iter_at_line(end_it.get_line())
+                buf.delete(line_start, end_it)
+                buf.insert(buf.get_end_iter(), parts[-1])
+            else:
+                buf.insert(buf.get_end_iter(), text)
             mark = buf.create_mark(None, buf.get_end_iter(), False)
             tv.scroll_to_mark(mark, 0.0, False, 0.0, 1.0)
             buf.delete_mark(mark)
@@ -415,14 +428,22 @@ class ShivaPortal(Gtk.Window):
                     cmd,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
-                    text=True,
-                    bufsize=1,
                 )
-                for line in proc.stdout:
-                    GLib.idle_add(append_line, line)
+                buf_bytes = b""
+                while True:
+                    ch = proc.stdout.read(128)
+                    if not ch:
+                        if buf_bytes:
+                            GLib.idle_add(append_chunk, buf_bytes.decode("utf-8", errors="replace"))
+                        break
+                    buf_bytes += ch
+                    if b"\n" in buf_bytes or b"\r" in buf_bytes:
+                        txt = buf_bytes.decode("utf-8", errors="replace")
+                        buf_bytes = b""
+                        GLib.idle_add(append_chunk, txt)
                 rc = proc.wait()
             except Exception as exc:
-                GLib.idle_add(append_line, f"\n[ERREUR] {exc}\n")
+                GLib.idle_add(append_chunk, f"\n[ERREUR] {exc}\n")
                 rc = 1
             GLib.idle_add(finish, rc)
 
@@ -461,6 +482,71 @@ class ShivaPortal(Gtk.Window):
 
     def on_install_edge(self, _w):
         self.install_flatpak("com.microsoft.Edge", "Microsoft Edge")
+
+    def on_cedelia_suite(self, _w):
+        dlg = Gtk.Dialog(title="Suite Cedelia 1.0 — Sponsor officiel ShivaOS", transient_for=self, flags=0)
+        dlg.set_default_size(560, 420)
+        box = dlg.get_content_area()
+        box.set_spacing(10)
+        box.set_margin_top(16)
+        box.set_margin_bottom(14)
+        box.set_margin_start(18)
+        box.set_margin_end(18)
+
+        intro = Gtk.Label(
+            label="Écosystème Cedelia (sobre, vert, sans IA imposée) — accès direct :",
+            xalign=0,
+        )
+        intro.get_style_context().add_class("card-title")
+        box.pack_start(intro, False, False, 0)
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8)
+        grid.set_column_homogeneous(True)
+        services = [
+            ("Search", "https://cedelia.org/"),
+            ("Maps", "https://maps.cedelia.org/"),
+            ("Mail", "https://mail.cedelia.org/"),
+            ("Cloud", "https://cloud.cedelia.org/"),
+            ("Pass", "https://pass.cedelia.org/"),
+            ("Alias", "https://alias.cedelia.org/"),
+            ("Calendar", "https://calendar.cedelia.org/"),
+            ("Contacts", "https://contacts.cedelia.org/"),
+            ("Authenticator", "https://authenticator.cedelia.org/"),
+            ("Mon compte", "https://account.cedelia.org/"),
+        ]
+        for idx, (label, url) in enumerate(services):
+            b = Gtk.Button(label=label)
+            b.get_style_context().add_class("btn-primary" if label in ("Search", "Mail", "Cloud") else "btn-secondary")
+            b.connect("clicked", lambda _b, u=url: subprocess.Popen(["xdg-open", u]))
+            grid.attach(b, idx % 2, idx // 2, 1, 1)
+        box.pack_start(grid, False, False, 4)
+
+        mail_info = Gtk.Label(
+            label="Cedelia Mail — Configuration Thunderbird / IMAP & SMTP :\n"
+                  "• IMAP : mail.cedelia.org:993 (SSL/TLS) — Dovecot Maildir\n"
+                  "• SMTP : mail.cedelia.org:587 (STARTTLS)\n"
+                  "• Autoconfig Thunderbird : autoconfig.cedelia.org/mail/config-v1.1.xml\n"
+                  "• Identifiant : adresse complète + mot de passe d'application (account.cedelia.org)",
+            xalign=0,
+        )
+        mail_info.set_line_wrap(True)
+        mail_info.get_style_context().add_class("card-desc")
+        box.pack_start(mail_info, False, False, 6)
+
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        btn_tb = Gtk.Button(label="Installer Thunderbird (Flatpak)")
+        btn_tb.get_style_context().add_class("btn-primary")
+        btn_tb.connect("clicked", lambda _b: (dlg.destroy(), self.install_flatpak("org.mozilla.Thunderbird", "Thunderbird")))
+        btn_close = Gtk.Button(label="Fermer")
+        btn_close.get_style_context().add_class("btn-secondary")
+        btn_close.connect("clicked", lambda _b: dlg.destroy())
+        row.pack_start(btn_tb, False, False, 0)
+        row.pack_end(btn_close, False, False, 0)
+        box.pack_end(row, False, False, 0)
+
+        dlg.show_all()
+        dlg.run()
+        dlg.destroy()
 
     def on_toggle_autostart(self, widget):
         os.makedirs(os.path.dirname(self.autostart_flag), exist_ok=True)

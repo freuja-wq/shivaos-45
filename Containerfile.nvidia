@@ -93,10 +93,9 @@ RUN mkdir -p /usr/share/icons/hicolor/160x160/apps /usr/share/icons/hicolor/256x
     && cp /usr/share/pixmaps/shivaos-plymouth.png /usr/share/icons/hicolor/160x160/apps/shivaos-portal.png \
     && cp /usr/share/pixmaps/shivaos-plymouth.png /usr/share/icons/hicolor/256x256/apps/shivaos-portal.png
 
-# Remplace Bazzite Portal (yafti_gtk) par ShivaOS Portal dans les pins par défaut
-RUN if [ -f /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js ]; then \
-      sed -i 's/io\.github\.ublue_os\.yafti_gtk\.desktop/shivaos-portal.desktop/g' /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js; \
-    fi
+# Remplace TOUTES les références à Bazzite Portal (yafti_gtk) dans les pins Plasma par ShivaOS Portal
+RUN grep -rl 'yafti_gtk' /usr/share/plasma /etc 2>/dev/null \
+      | xargs -r sed -i 's/io\.github\.ublue_os\.yafti_gtk\.desktop/shivaos-portal.desktop/g' || true
 
 # Supprimer complètement Bazzite Portal (yafti_gtk), bazzite-updater, docs & leur autostart
 RUN rm -rf /usr/share/applications/*bazzite-portal*.desktop \
@@ -308,7 +307,8 @@ RUN sed -i \
       -e 's|^HOME_URL=.*|HOME_URL="https://shivaos.com/"|' \
       -e 's|^SUPPORT_URL=.*|SUPPORT_URL="https://discord.gg/GcjZeYh77C"|' \
       -e 's|^BUG_REPORT_URL=.*|BUG_REPORT_URL="https://github.com/freuja-wq/shivaos-45/issues"|' \
-      /etc/os-release
+      /usr/lib/os-release \
+    && ln -sf ../usr/lib/os-release /etc/os-release
 
 # 5. Nettoyage
 RUN rm -rf /tmp/* /var/cache/* && ostree container commit || true

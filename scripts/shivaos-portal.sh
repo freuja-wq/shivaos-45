@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ShivaOS 45 Portal — Interface moderne graphite mat (#0f1012) + orange signal (#ff4f1f)."""
+"""ShivaOS 45.1 Portal — Graphite mat (#0f1012) + orange signal (#ff4f1f), multilingue (9 langues)."""
 
 import json
 import os
@@ -26,12 +26,16 @@ CSS = b"""
 window {
     background-color: #0f1012;
     color: #f3f2ee;
-    font-family: "Inter", "Noto Sans", sans-serif;
+    font-family: "Inter", "Noto Sans", "Noto Sans CJK JP", sans-serif;
+}
+.accent-bar {
+    background-image: linear-gradient(90deg, #ff4f1f 0%, #ff7a3d 48%, rgba(255, 79, 31, 0.14) 100%);
+    min-height: 3px;
 }
 .header {
     background-color: #131518;
     border-bottom: 1px solid #272a30;
-    padding: 18px 24px;
+    padding: 16px 24px;
 }
 .brand-title {
     font-size: 20px;
@@ -52,11 +56,34 @@ window {
     font-family: monospace;
     color: #c8cdd4;
 }
+.acct-btn {
+    background-image: none;
+    background-color: #1a1d21;
+    border: 1px solid #2f343c;
+    border-radius: 999px;
+    padding: 4px 12px;
+    color: #f3f2ee;
+    font-size: 12px;
+    font-weight: 600;
+}
+.acct-btn:hover {
+    border-color: #ff4f1f;
+}
 .card {
     background-color: #15171a;
     border: 1px solid #272a30;
-    border-radius: 10px;
-    padding: 16px;
+    border-radius: 11px;
+    padding: 15px;
+}
+.card:hover {
+    border-color: #ff4f1f;
+    background-color: #191c21;
+}
+.card-highlight {
+    background-color: #171a1f;
+    border: 1px solid #99391f;
+    border-radius: 11px;
+    padding: 15px;
 }
 .card-title {
     font-size: 14px;
@@ -67,13 +94,30 @@ window {
     font-size: 12px;
     color: #939aa4;
 }
+.pill-ok {
+    background-color: rgba(46, 160, 67, 0.16);
+    border: 1px solid rgba(46, 160, 67, 0.55);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #7ee787;
+}
+.pill-muted {
+    background-color: #1b1e23;
+    border: 1px solid #2f343c;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #939aa4;
+}
 .btn-primary {
     background-image: none;
     background-color: #ff4f1f;
     color: #ffffff;
     border: 1px solid #ff4f1f;
-    border-radius: 6px;
-    padding: 7px 14px;
+    border-radius: 7px;
+    padding: 6px 13px;
     font-size: 12px;
     font-weight: 700;
 }
@@ -91,8 +135,8 @@ window {
     background-color: #1e2126;
     color: #e6e8ec;
     border: 1px solid #323740;
-    border-radius: 6px;
-    padding: 7px 14px;
+    border-radius: 7px;
+    padding: 6px 12px;
     font-size: 12px;
     font-weight: 600;
 }
@@ -114,7 +158,7 @@ window {
 .log-view {
     background-color: #0b0d10;
     color: #e6e8ec;
-    font-family: "IBM Plex Mono", monospace;
+    font-family: monospace;
     font-size: 11px;
     padding: 8px;
 }
@@ -128,7 +172,7 @@ window {
     border: none;
     color: #c8cdd4;
     font-size: 12px;
-    padding: 4px 8px;
+    padding: 4px 6px;
 }
 .link-btn:hover {
     color: #ff4f1f;
@@ -153,11 +197,212 @@ STREAMING_FLATPAKS = [
     "com.chatterino.chatterino",
 ]
 
+LANG_PREF_PATH = os.path.expanduser("~/.config/shivaos-portal-lang.txt")
+LANG_CHOICES = [
+    ("fr", "FR"), ("en", "EN"), ("es", "ES"), ("de", "DE"),
+    ("it", "IT"), ("nl", "NL"), ("ja", "日本語"), ("ko", "한국어"), ("zh", "中文"),
+]
+
+STRINGS = {
+    "fr": {
+        "sub": "Portal · Gaming, Streaming, Suite Cedelia & Système",
+        "acct": "Mon compte", "ready": "Prêt.", "autostart": "Ouvrir au démarrage",
+        "installed": "● Installé", "install": "Installer", "reinstall": "Réinstaller",
+        "launch": "Lancer", "open": "Ouvrir", "enable": "Activer", "stop": "Arrêter",
+        "update": "Mettre à jour", "rollback": "Rollback", "reboot": "Redémarrer maintenant",
+        "close": "Fermer", "keyboard": "Clavier", "os_lang": "Langue OS",
+        "news": "Annonces", "about": "À propos", "ced_ready": "● Cedelia prêt",
+        "c1_t": "Pack Gaming", "c1_d": "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS & Prism Launcher.",
+        "c2_t": "Pack Streaming", "c2_d": "OBS Studio, Vesktop (Discord Wayland), Moonlight, Chiaki-ng & Chatterino.",
+        "c3_t": "Battle.net", "c3_d": "Lance l'installeur officiel Blizzard directement dans Lutris en 1 clic.",
+        "c4_t": "Kernel Manager", "c4_d": "Choisis entre le noyau officiel ShivaOS et CachyOS (BORE) sans terminal.",
+        "c5_t": "ShivaOS Live", "c5_d": "Affiche ton pseudo, jeu détecté automatiquement et Twitch sur shivaos.com.",
+        "c6_t": "Navigateurs & Cedelia", "c6_d": "Cedelia Browser par défaut (vert, sans IA). Aussi Firefox, Brave, Chrome ou Edge.",
+        "c7_t": "Mises à jour & Rollback", "c7_d": "Mets à jour ShivaOS 45 avec progression en direct ou reviens en arrière en 1 reboot.",
+        "c8_t": "Langue & Clavier", "c8_d": "Change la langue de l'OS ou la disposition du clavier (FR, BE, CH, US, DE, ES...).",
+        "c9_t": "Annonces & À propos", "c9_d": "Dernières nouveautés publiées sur shivaos.com/forum/ et infos système.",
+    },
+    "en": {
+        "sub": "Portal · Gaming, Streaming, Cedelia Suite & System",
+        "acct": "Account", "ready": "Ready.", "autostart": "Open at startup",
+        "installed": "● Installed", "install": "Install", "reinstall": "Reinstall",
+        "launch": "Launch", "open": "Open", "enable": "Start", "stop": "Stop",
+        "update": "Update", "rollback": "Rollback", "reboot": "Reboot now",
+        "close": "Close", "keyboard": "Keyboard", "os_lang": "OS Language",
+        "news": "Announcements", "about": "About", "ced_ready": "● Cedelia ready",
+        "c1_t": "Gaming Pack", "c1_d": "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS & Prism Launcher.",
+        "c2_t": "Streaming Pack", "c2_d": "OBS Studio, Vesktop (Discord Wayland), Moonlight, Chiaki-ng & Chatterino.",
+        "c3_t": "Battle.net", "c3_d": "Launches the official Blizzard installer directly inside Lutris in 1 click.",
+        "c4_t": "Kernel Manager", "c4_d": "Switch between the official ShivaOS kernel and CachyOS (BORE).",
+        "c5_t": "ShivaOS Live", "c5_d": "Share your handle, auto-detected game, and Twitch live on shivaos.com.",
+        "c6_t": "Browsers & Cedelia", "c6_d": "Cedelia Browser by default (green, no AI). Also Firefox, Brave, Chrome or Edge.",
+        "c7_t": "Updates & Rollback", "c7_d": "Update ShivaOS 45 with live progress logs or roll back in 1 reboot.",
+        "c8_t": "Language & Keyboard", "c8_d": "Change OS language or keyboard layout (FR, BE, CH, US, DE, ES...).",
+        "c9_t": "News & About", "c9_d": "Latest announcements from shivaos.com/forum/ and system details.",
+    },
+    "es": {
+        "sub": "Portal · Gaming, Streaming, Suite Cedelia y Sistema",
+        "acct": "Mi cuenta", "ready": "Listo.", "autostart": "Abrir al inicio",
+        "installed": "● Instalado", "install": "Instalar", "reinstall": "Reinstalar",
+        "launch": "Abrir", "open": "Abrir", "enable": "Activar", "stop": "Detener",
+        "update": "Actualizar", "rollback": "Rollback", "reboot": "Reiniciar ahora",
+        "close": "Cerrar", "keyboard": "Teclado", "os_lang": "Idioma SO",
+        "news": "Anuncios", "about": "Acerca de", "ced_ready": "● Cedelia listo",
+        "c1_t": "Pack Gaming", "c1_d": "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS y Prism Launcher.",
+        "c2_t": "Pack Streaming", "c2_d": "OBS Studio, Vesktop (Discord Wayland), Moonlight, Chiaki-ng y Chatterino.",
+        "c3_t": "Battle.net", "c3_d": "Lanza el instalador oficial de Blizzard en Lutris con 1 clic.",
+        "c4_t": "Kernel Manager", "c4_d": "Elige entre el kernel oficial ShivaOS y CachyOS (BORE).",
+        "c5_t": "ShivaOS Live", "c5_d": "Muestra tu apodo, juego detectado y Twitch en shivaos.com.",
+        "c6_t": "Navegadores y Cedelia", "c6_d": "Cedelia Browser por defecto (verde, sin IA). También Firefox, Brave, Chrome o Edge.",
+        "c7_t": "Actualizaciones", "c7_d": "Actualiza ShivaOS 45 con progreso en vivo o vuelve atrás en 1 reinicio.",
+        "c8_t": "Idioma y Teclado", "c8_d": "Cambia el idioma del SO o la distribución del teclado.",
+        "c9_t": "Anuncios y Acerca de", "c9_d": "Últimas novedades de shivaos.com/forum/ e info del sistema.",
+    },
+    "de": {
+        "sub": "Portal · Gaming, Streaming, Cedelia Suite & System",
+        "acct": "Konto", "ready": "Bereit.", "autostart": "Beim Start öffnen",
+        "installed": "● Installiert", "install": "Installieren", "reinstall": "Neu inst.",
+        "launch": "Starten", "open": "Öffnen", "enable": "Aktivieren", "stop": "Stoppen",
+        "update": "Aktualisieren", "rollback": "Rollback", "reboot": "Jetzt neu starten",
+        "close": "Schließen", "keyboard": "Tastatur", "os_lang": "OS-Sprache",
+        "news": "News", "about": "Über", "ced_ready": "● Cedelia bereit",
+        "c1_t": "Gaming-Paket", "c1_d": "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS & Prism Launcher.",
+        "c2_t": "Streaming-Paket", "c2_d": "OBS Studio, Vesktop, Moonlight, Chiaki-ng & Chatterino.",
+        "c3_t": "Battle.net", "c3_d": "Startet den offiziellen Blizzard-Installer direkt in Lutris.",
+        "c4_t": "Kernel Manager", "c4_d": "Wechsle zwischen offiziellem ShivaOS-Kernel und CachyOS (BORE).",
+        "c5_t": "ShivaOS Live", "c5_d": "Teile deinen Namen, erkanntes Spiel und Twitch auf shivaos.com.",
+        "c6_t": "Browser & Cedelia", "c6_d": "Cedelia Browser standardmäßig (grün, ohne KI). Auch Firefox, Brave, Chrome, Edge.",
+        "c7_t": "Updates & Rollback", "c7_d": "Aktualisiere ShivaOS 45 live oder rolle in 1 Neustart zurück.",
+        "c8_t": "Sprache & Tastatur", "c8_d": "Ändere Systemsprache oder Tastaturlayout.",
+        "c9_t": "News & Über", "c9_d": "Aktuelle Infos aus shivaos.com/forum/ und Systemdetails.",
+    },
+    "it": {
+        "sub": "Portal · Gaming, Streaming, Suite Cedelia & Sistema",
+        "acct": "Account", "ready": "Pronto.", "autostart": "Apri all'avvio",
+        "installed": "● Installato", "install": "Installa", "reinstall": "Reinstalla",
+        "launch": "Avvia", "open": "Apri", "enable": "Attiva", "stop": "Ferma",
+        "update": "Aggiorna", "rollback": "Rollback", "reboot": "Riavvia ora",
+        "close": "Chiudi", "keyboard": "Tastiera", "os_lang": "Lingua OS",
+        "news": "Annunci", "about": "Info", "ced_ready": "● Cedelia pronto",
+        "c1_t": "Pack Gaming", "c1_d": "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS e Prism Launcher.",
+        "c2_t": "Pack Streaming", "c2_d": "OBS Studio, Vesktop, Moonlight, Chiaki-ng e Chatterino.",
+        "c3_t": "Battle.net", "c3_d": "Avvia l'installer ufficiale Blizzard direttamente in Lutris.",
+        "c4_t": "Kernel Manager", "c4_d": "Scegli tra kernel ufficiale ShivaOS e CachyOS (BORE).",
+        "c5_t": "ShivaOS Live", "c5_d": "Mostra nickname, gioco rilevato e Twitch su shivaos.com.",
+        "c6_t": "Browser e Cedelia", "c6_d": "Cedelia Browser predefinito (verde, senza IA). Anche Firefox, Brave, Chrome, Edge.",
+        "c7_t": "Aggiornamenti", "c7_d": "Aggiorna ShivaOS 45 in tempo reale o torna indietro in 1 riavvio.",
+        "c8_t": "Lingua e Tastiera", "c8_d": "Cambia lingua del sistema o layout tastiera.",
+        "c9_t": "Annunci e Info", "c9_d": "Ultime novità da shivaos.com/forum/ e info di sistema.",
+    },
+    "nl": {
+        "sub": "Portal · Gaming, Streaming, Cedelia Suite & Systeem",
+        "acct": "Account", "ready": "Gereed.", "autostart": "Openen bij opstarten",
+        "installed": "● Geïnstalleerd", "install": "Installeren", "reinstall": "Herinst.",
+        "launch": "Starten", "open": "Openen", "enable": "Activeren", "stop": "Stoppen",
+        "update": "Updaten", "rollback": "Rollback", "reboot": "Nu herstarten",
+        "close": "Sluiten", "keyboard": "Toetsenbord", "os_lang": "OS-taal",
+        "news": "Nieuws", "about": "Over", "ced_ready": "● Cedelia klaar",
+        "c1_t": "Gaming Pack", "c1_d": "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS & Prism Launcher.",
+        "c2_t": "Streaming Pack", "c2_d": "OBS Studio, Vesktop, Moonlight, Chiaki-ng & Chatterino.",
+        "c3_t": "Battle.net", "c3_d": "Start de officiële Blizzard-installer direct in Lutris.",
+        "c4_t": "Kernel Manager", "c4_d": "Kies tussen de officiële ShivaOS-kernel en CachyOS (BORE).",
+        "c5_t": "ShivaOS Live", "c5_d": "Deel je naam, gedetecteerde game en Twitch op shivaos.com.",
+        "c6_t": "Browsers & Cedelia", "c6_d": "Cedelia Browser standaard (groen, geen AI). Ook Firefox, Brave, Chrome, Edge.",
+        "c7_t": "Updates & Rollback", "c7_d": "Update ShivaOS 45 live of ga terug in 1 herstart.",
+        "c8_t": "Taal & Toetsenbord", "c8_d": "Wijzig systeemtaal of toetsenbordindeling.",
+        "c9_t": "Nieuws & Over", "c9_d": "Laatste aankondigingen van shivaos.com/forum/ en systeeminfo.",
+    },
+    "ja": {
+        "sub": "Portal · ゲーミング・配信・Cedelia・システム",
+        "acct": "アカウント", "ready": "準備完了。", "autostart": "起動時に開く",
+        "installed": "● インストール済", "install": "インストール", "reinstall": "再インストール",
+        "launch": "起動", "open": "開く", "enable": "開始", "stop": "停止",
+        "update": "アップデート", "rollback": "ロールバック", "reboot": "今すぐ再起動",
+        "close": "閉じる", "keyboard": "キーボード", "os_lang": "OS言語",
+        "news": "お知らせ", "about": "概要", "ced_ready": "● Cedelia 利用可",
+        "c1_t": "ゲーミングパック", "c1_d": "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS, Prism Launcher。",
+        "c2_t": "配信パック", "c2_d": "OBS Studio, Vesktop, Moonlight, Chiaki-ng, Chatterino。",
+        "c3_t": "Battle.net", "c3_d": "Lutris で公式 Blizzard インストーラーを1クリック起動。",
+        "c4_t": "Kernel Manager", "c4_d": "公式 ShivaOS カーネルと CachyOS (BORE) を切り替え。",
+        "c5_t": "ShivaOS Live", "c5_d": "名前・自動検出ゲーム・Twitch を shivaos.com に表示。",
+        "c6_t": "ブラウザ & Cedelia", "c6_d": "Cedelia 標準 (エコ・AIなし)。Firefox / Brave / Chrome / Edge も可。",
+        "c7_t": "更新 & ロールバック", "c7_d": "ライブ進捗付きで更新、1回の再起動でロールバック。",
+        "c8_t": "言語 & キーボード", "c8_d": "OS言語やキーボード配列を変更。",
+        "c9_t": "お知らせ & 概要", "c9_d": "shivaos.com/forum/ の最新情報とシステム詳細。",
+    },
+    "ko": {
+        "sub": "Portal · 게이밍, 스트리밍, Cedelia 및 시스템",
+        "acct": "내 계정", "ready": "준비됨.", "autostart": "시작 시 열기",
+        "installed": "● 설치됨", "install": "설치", "reinstall": "재설치",
+        "launch": "실행", "open": "열기", "enable": "시작", "stop": "중지",
+        "update": "업데이트", "rollback": "롤백", "reboot": "지금 재부팅",
+        "close": "닫기", "keyboard": "키보드", "os_lang": "OS 언어",
+        "news": "공지", "about": "정보", "ced_ready": "● Cedelia 준비됨",
+        "c1_t": "게이밍 팩", "c1_d": "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS, Prism Launcher.",
+        "c2_t": "스트리밍 팩", "c2_d": "OBS Studio, Vesktop, Moonlight, Chiaki-ng, Chatterino.",
+        "c3_t": "Battle.net", "c3_d": "Lutris에서 공식 Blizzard 설치 프로그램을 1클릭 실행.",
+        "c4_t": "Kernel Manager", "c4_d": "공식 ShivaOS 커널과 CachyOS (BORE) 전환.",
+        "c5_t": "ShivaOS Live", "c5_d": "닉네임, 게임 자동 감지 및 Twitch를 shivaos.com에 표시.",
+        "c6_t": "브라우저 & Cedelia", "c6_d": "Cedelia 기본 탑재 (친환경, AI 없음). Firefox/Brave/Chrome/Edge.",
+        "c7_t": "업데이트 & 롤백", "c7_d": "실시간 로그로 업데이트하거나 1회 재부팅으로 롤백.",
+        "c8_t": "언어 & 키보드", "c8_d": "OS 언어 또는 키보드 레이아웃 변경.",
+        "c9_t": "공지 & 정보", "c9_d": "shivaos.com/forum/ 최신 소식 및 시스템 정보.",
+    },
+    "zh": {
+        "sub": "Portal · 游戏、直播、Cedelia 套件与系统",
+        "acct": "我的账号", "ready": "已就绪。", "autostart": "开机自动打开",
+        "installed": "● 已安装", "install": "安装", "reinstall": "重新安装",
+        "launch": "启动", "open": "打开", "enable": "启用", "stop": "停止",
+        "update": "更新", "rollback": "回滚", "reboot": "立即重启",
+        "close": "关闭", "keyboard": "键盘", "os_lang": "系统语言",
+        "news": "公告", "about": "关于", "ced_ready": "● Cedelia 就绪",
+        "c1_t": "游戏套件", "c1_d": "Heroic、Bottles、ProtonUp-Qt、RetroArch、Vesktop、OBS 和 Prism Launcher。",
+        "c2_t": "直播套件", "c2_d": "OBS Studio、Vesktop、Moonlight、Chiaki-ng 和 Chatterino。",
+        "c3_t": "Battle.net", "c3_d": "一键在 Lutris 中启动官方暴雪安装程序。",
+        "c4_t": "Kernel Manager", "c4_d": "在官方 ShivaOS 内核与 CachyOS (BORE) 之间切换。",
+        "c5_t": "ShivaOS Live", "c5_d": "在 shivaos.com 显示昵称、自动识别的游戏和 Twitch。",
+        "c6_t": "浏览器 & Cedelia", "c6_d": "默认 Cedelia Browser（环保、无强制 AI）。支持 Firefox/Brave/Chrome/Edge。",
+        "c7_t": "更新与回滚", "c7_d": "实时日志更新 ShivaOS 45，或一次重启回滚。",
+        "c8_t": "语言与键盘", "c8_d": "更改系统语言或键盘布局。",
+        "c9_t": "公告与关于", "c9_d": "查看 shivaos.com/forum/ 最新公告与系统信息。",
+    },
+}
+
+
+def detect_lang():
+    if os.path.isfile(LANG_PREF_PATH):
+        try:
+            code = open(LANG_PREF_PATH, "r", encoding="utf-8").read().strip()
+            if code in STRINGS:
+                return code
+        except Exception:
+            pass
+    env_lang = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "fr").lower()
+    for prefix in ("fr", "en", "es", "de", "it", "nl", "ja", "ko", "zh"):
+        if env_lang.startswith(prefix):
+            return prefix
+    return "en"
+
+
+def get_installed_flatpaks():
+    try:
+        out = subprocess.check_output(
+            ["flatpak", "list", "--app", "--columns=application"],
+            stderr=subprocess.DEVNULL, text=True, timeout=4,
+        )
+        return set(line.strip() for line in out.splitlines() if line.strip())
+    except Exception:
+        return set()
+
 
 class ShivaPortal(Gtk.Window):
-    def __init__(self):
-        super().__init__(title="ShivaOS 45 — Portal")
-        self.set_default_size(940, 560)
+    def __init__(self, lang=None):
+        super().__init__(title="ShivaOS 45.1 — Portal")
+        self.lang = lang if lang in STRINGS else detect_lang()
+        self.t = STRINGS[self.lang]
+        self.installed = get_installed_flatpaks()
+
+        self.set_default_size(980, 580)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_resizable(False)
 
@@ -167,7 +412,9 @@ class ShivaPortal(Gtk.Window):
             Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
 
-        logo_path = "/usr/share/pixmaps/shivaos-logo.jpg"
+        logo_path = "/usr/share/pixmaps/shivaos-plymouth.png"
+        if not os.path.isfile(logo_path):
+            logo_path = "/usr/share/pixmaps/shivaos-logo.jpg"
         if os.path.isfile(logo_path):
             try:
                 self.set_icon_from_file(logo_path)
@@ -176,6 +423,10 @@ class ShivaPortal(Gtk.Window):
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self.add(root)
+
+        bar = Gtk.Box()
+        bar.get_style_context().add_class("accent-bar")
+        root.pack_start(bar, False, False, 0)
 
         # Header
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
@@ -188,116 +439,81 @@ class ShivaPortal(Gtk.Window):
                 pass
 
         title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        t = Gtk.Label(label="SHIVAOS 45", xalign=0)
-        t.get_style_context().add_class("brand-title")
-        s = Gtk.Label(label="Portal · Gaming, Streaming & Système", xalign=0)
-        s.get_style_context().add_class("brand-sub")
-        title_box.pack_start(t, False, False, 0)
-        title_box.pack_start(s, False, False, 0)
+        tl = Gtk.Label(label="SHIVAOS 45", xalign=0)
+        tl.get_style_context().add_class("brand-title")
+        sl = Gtk.Label(label=self.t["sub"], xalign=0)
+        sl.get_style_context().add_class("brand-sub")
+        title_box.pack_start(tl, False, False, 0)
+        title_box.pack_start(sl, False, False, 0)
         header.pack_start(title_box, True, True, 0)
+
+        lang_combo = Gtk.ComboBoxText()
+        lang_combo.set_valign(Gtk.Align.CENTER)
+        for idx, (code, label) in enumerate(LANG_CHOICES):
+            lang_combo.append(code, label)
+            if code == self.lang:
+                lang_combo.set_active(idx)
+        lang_combo.connect("changed", self.on_lang_changed)
+        header.pack_end(lang_combo, False, False, 0)
 
         kver = Gtk.Label(label=f"Kernel {platform.release()}")
         kver.set_valign(Gtk.Align.CENTER)
         kver.get_style_context().add_class("ver-pill")
         header.pack_end(kver, False, False, 0)
 
-        acct_btn = Gtk.Button(label=self.get_account_label())
+        acct_btn = self.build_account_button()
         acct_btn.set_valign(Gtk.Align.CENTER)
-        acct_btn.get_style_context().add_class("btn-secondary")
-        acct_btn.connect("clicked", self.on_account_dialog)
         header.pack_end(acct_btn, False, False, 0)
         self.acct_btn = acct_btn
         root.pack_start(header, False, False, 0)
 
-        # Grid content
+        # 3x3 Grid
         grid = Gtk.Grid(column_spacing=14, row_spacing=14)
         grid.set_column_homogeneous(True)
-        grid.set_margin_top(20)
-        grid.set_margin_bottom(20)
+        grid.set_margin_top(18)
+        grid.set_margin_bottom(18)
         grid.set_margin_start(24)
         grid.set_margin_end(24)
 
+        gaming_ok = all(x in self.installed for x in GAMING_FLATPAKS)
+        stream_ok = all(x in self.installed for x in STREAMING_FLATPAKS)
+        ced_ok = os.path.isfile("/usr/bin/cedelia-browser") or os.path.isdir("/usr/lib64/cedelia-browser")
+
         cards = [
-            (
-                "Pack Gaming",
-                "Heroic, Bottles, ProtonUp-Qt, RetroArch, Vesktop, OBS Studio & Prism Launcher.",
-                [("Installer", "primary", self.on_install_gaming)],
-            ),
-            (
-                "Pack Streaming",
-                "OBS Studio, Vesktop (Discord Wayland), Moonlight, Chiaki-ng & Chatterino.",
-                [("Installer", "primary", self.on_install_streaming)],
-            ),
-            (
-                "Battle.net",
-                "Lance l'installeur officiel Blizzard directement dans Lutris.",
-                [("Lancer", "primary", self.on_battlenet)],
-            ),
-            (
-                "Kernel Manager",
-                "Choisir entre le noyau officiel ShivaOS et CachyOS (BORE).",
-                [("Ouvrir", "secondary", self.on_kernel)],
-            ),
-            (
-                "ShivaOS Live",
-                "Affiche ton pseudo, jeu détecté automatiquement et lien Twitch sur shivaos.com.",
-                [
-                    ("Activer", "secondary", self.on_live_start),
-                    ("Arrêter", "secondary", self.on_live_stop),
-                ],
-            ),
-            (
-                "Navigateurs web",
-                "Installe ton navigateur en 1 clic (Firefox, Brave, Chrome, Edge) ou ouvre la Suite Cedelia (Mail, Cloud, Pass...).",
-                [
-                    ("Firefox", "primary", self.on_install_firefox),
-                    ("Brave", "secondary", self.on_install_brave),
-                    ("Chrome", "secondary", self.on_install_chrome),
-                    ("Edge", "secondary", self.on_install_edge),
-                    ("Cedelia", "secondary", self.on_cedelia_suite),
-                ],
-            ),
-            (
-                "Mises à jour & Rollback",
-                "Mettre à jour ShivaOS 45 de façon atomique ou revenir en arrière en 1 reboot.",
-                [
-                    ("Mettre à jour", "primary", self.on_upgrade),
-                    ("Rollback", "secondary", self.on_rollback),
-                ],
-            ),
-            (
-                "Langue & Clavier",
-                "Change facilement la langue de l'OS ou la disposition du clavier (FR, BE, CH, US...).",
-                [
-                    ("Clavier", "secondary", self.on_keyboard_dialog),
-                    ("Langue OS", "secondary", self.on_kde_region),
-                ],
-            ),
-            (
-                "Annonces & À propos",
-                "Dernières nouveautés, versions et infos système ShivaOS 45 (en direct depuis shivaos.com).",
-                [
-                    ("Annonces", "secondary", self.on_announcements),
-                    ("À propos", "secondary", self.on_about),
-                ],
-            ),
+            (self.t["c1_t"], self.t["c1_d"], self.t["installed"] if gaming_ok else "Flathub", gaming_ok,
+             [(self.t["reinstall"] if gaming_ok else self.t["install"], "secondary" if gaming_ok else "primary", self.on_install_gaming)], False),
+            (self.t["c2_t"], self.t["c2_d"], self.t["installed"] if stream_ok else "Flathub", stream_ok,
+             [(self.t["reinstall"] if stream_ok else self.t["install"], "secondary" if stream_ok else "primary", self.on_install_streaming)], False),
+            (self.t["c3_t"], self.t["c3_d"], "Lutris", False,
+             [(self.t["launch"], "primary", self.on_battlenet)], False),
+            (self.t["c4_t"], self.t["c4_d"], "Kernel", False,
+             [(self.t["open"], "secondary", self.on_kernel)], False),
+            (self.t["c5_t"], self.t["c5_d"], "Opt-in", False,
+             [(self.t["enable"], "secondary", self.on_live_start), (self.t["stop"], "secondary", self.on_live_stop)], False),
+            (self.t["c6_t"], self.t["c6_d"], self.t["ced_ready"] if ced_ok else "Flathub", ced_ok,
+             [("Suite Cedelia", "primary", self.on_cedelia_suite), ("Firefox", "secondary", self.on_install_firefox), ("Brave", "secondary", self.on_install_brave)], True),
+            (self.t["c7_t"], self.t["c7_d"], "bootc", False,
+             [(self.t["update"], "primary", self.on_upgrade), (self.t["rollback"], "secondary", self.on_rollback)], False),
+            (self.t["c8_t"], self.t["c8_d"], self.lang.upper(), False,
+             [(self.t["keyboard"], "secondary", self.on_keyboard_dialog), (self.t["os_lang"], "secondary", self.on_kde_region)], False),
+            (self.t["c9_t"], self.t["c9_d"], "Forum", False,
+             [(self.t["news"], "secondary", self.on_announcements), (self.t["about"], "secondary", self.on_about)], False),
         ]
 
-        for idx, (title, desc, buttons) in enumerate(cards):
-            card = self.make_card(title, desc, buttons)
-            grid.attach(card, idx % 3, idx // 3, 1, 1)
+        for idx, (title, desc, badge, is_ok, buttons, hi) in enumerate(cards):
+            grid.attach(self.make_card(title, desc, badge, is_ok, buttons, hi), idx % 3, idx // 3, 1, 1)
 
         root.pack_start(grid, True, True, 0)
 
         # Footer
         footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         footer.get_style_context().add_class("footer")
-        self.status = Gtk.Label(label="Prêt.", xalign=0)
+        self.status = Gtk.Label(label=self.t["ready"], xalign=0)
         self.status.get_style_context().add_class("status-label")
         footer.pack_start(self.status, True, True, 0)
 
         self.autostart_flag = os.path.expanduser("~/.config/.shivaos-portal-autostart")
-        autostart_cb = Gtk.CheckButton(label="Ouvrir au démarrage")
+        autostart_cb = Gtk.CheckButton(label=self.t["autostart"])
         autostart_cb.set_active(os.path.isfile(self.autostart_flag))
         autostart_cb.connect("toggled", self.on_toggle_autostart)
         footer.pack_end(autostart_cb, False, False, 6)
@@ -315,20 +531,54 @@ class ShivaPortal(Gtk.Window):
 
         root.pack_end(footer, False, False, 0)
 
-    def make_card(self, title, desc, buttons):
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        box.get_style_context().add_class("card")
+    def build_account_button(self):
+        btn = Gtk.Button()
+        btn.get_style_context().add_class("acct-btn")
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        face = os.path.expanduser("~/.face")
+        if os.path.isfile(face):
+            try:
+                px = GdkPixbuf.Pixbuf.new_from_file_at_scale(face, 22, 22, True)
+                box.pack_start(Gtk.Image.new_from_pixbuf(px), False, False, 0)
+            except Exception:
+                pass
+        lbl = Gtk.Label(label=self.get_account_label())
+        box.pack_start(lbl, False, False, 0)
+        btn.add(box)
+        btn.connect("clicked", self.on_account_dialog)
+        return btn
 
+    def on_lang_changed(self, combo):
+        code = combo.get_active_id()
+        if not code or code == self.lang:
+            return
+        os.makedirs(os.path.dirname(LANG_PREF_PATH), exist_ok=True)
+        with open(LANG_PREF_PATH, "w", encoding="utf-8") as f:
+            f.write(code)
+        new_win = ShivaPortal(lang=code)
+        new_win.connect("destroy", Gtk.main_quit)
+        new_win.show_all()
+        self.hide()
+
+    def make_card(self, title, desc, badge, is_ok, buttons, highlight=False):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9)
+        box.get_style_context().add_class("card-highlight" if highlight else "card")
+
+        head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         lbl_t = Gtk.Label(label=title, xalign=0)
         lbl_t.get_style_context().add_class("card-title")
+        head.pack_start(lbl_t, True, True, 0)
+        pill = Gtk.Label(label=badge)
+        pill.get_style_context().add_class("pill-ok" if is_ok else "pill-muted")
+        head.pack_end(pill, False, False, 0)
+        box.pack_start(head, False, False, 0)
+
         lbl_d = Gtk.Label(label=desc, xalign=0)
         lbl_d.set_line_wrap(True)
         lbl_d.get_style_context().add_class("card-desc")
-
-        box.pack_start(lbl_t, False, False, 0)
         box.pack_start(lbl_d, True, True, 0)
 
-        btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         for text, style, handler in buttons:
             btn = Gtk.Button(label=text)
             btn.get_style_context().add_class("btn-primary" if style == "primary" else "btn-secondary")
@@ -373,11 +623,11 @@ class ShivaPortal(Gtk.Window):
         vbox.pack_start(scrolled, True, True, 0)
 
         btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        btn_reboot = Gtk.Button(label="Redémarrer maintenant")
+        btn_reboot = Gtk.Button(label=self.t["reboot"])
         btn_reboot.get_style_context().add_class("btn-primary")
         btn_reboot.set_sensitive(False)
         btn_reboot.connect("clicked", lambda _w: subprocess.Popen(["systemctl", "reboot"]))
-        btn_close = Gtk.Button(label="Fermer")
+        btn_close = Gtk.Button(label=self.t["close"])
         btn_close.get_style_context().add_class("btn-secondary")
         btn_close.set_sensitive(False)
         btn_close.connect("clicked", lambda _w: win.destroy())
@@ -387,7 +637,6 @@ class ShivaPortal(Gtk.Window):
         vbox.pack_end(btn_row, False, False, 0)
 
         win.show_all()
-
         done = {"flag": False}
 
         def pulse():
@@ -401,7 +650,6 @@ class ShivaPortal(Gtk.Window):
         def append_chunk(text):
             if "\r" in text:
                 parts = text.split("\r")
-                # Remplace la dernière ligne courante sur retour chariot (\r)
                 end_it = buf.get_end_iter()
                 line_start = buf.get_iter_at_line(end_it.get_line())
                 buf.delete(line_start, end_it)
@@ -424,11 +672,7 @@ class ShivaPortal(Gtk.Window):
 
         def worker():
             try:
-                proc = subprocess.Popen(
-                    cmd,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                )
+                proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 buf_bytes = b""
                 while True:
                     ch = proc.stdout.read(128)
@@ -443,25 +687,18 @@ class ShivaPortal(Gtk.Window):
                         GLib.idle_add(append_chunk, txt)
                 rc = proc.wait()
             except Exception as exc:
-                GLib.idle_add(append_chunk, f"\n[ERREUR] {exc}\n")
+                GLib.idle_add(append_chunk, f"\n[ERROR] {exc}\n")
                 rc = 1
             GLib.idle_add(finish, rc)
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def ask_reboot(self, msg):
-        dlg = Gtk.MessageDialog(
-            transient_for=self,
-            flags=0,
-            message_type=Gtk.MessageType.INFO,
-            buttons=Gtk.ButtonsType.YES_NO,
-            text=msg,
-        )
-        dlg.format_secondary_text("Redémarrer maintenant pour appliquer ?")
-        resp = dlg.run()
-        dlg.destroy()
-        if resp == Gtk.ResponseType.YES:
-            subprocess.Popen(["systemctl", "reboot"])
+    def on_toggle_autostart(self, widget):
+        os.makedirs(os.path.dirname(self.autostart_flag), exist_ok=True)
+        if widget.get_active():
+            open(self.autostart_flag, "w").close()
+        elif os.path.isfile(self.autostart_flag):
+            os.remove(self.autostart_flag)
 
     def install_flatpak(self, app_id, label):
         cmd = [
@@ -469,7 +706,7 @@ class ShivaPortal(Gtk.Window):
             f"flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
             f"flatpak install -y flathub {app_id}",
         ]
-        self.run_bg(f"Installation de {label}", cmd, f"{label} installé !", f"Erreur lors de l'installation de {label}.")
+        self.run_bg(label, cmd, f"{label} OK!", f"Error: {label}")
 
     def on_install_firefox(self, _w):
         self.install_flatpak("org.mozilla.firefox", "Firefox")
@@ -477,15 +714,25 @@ class ShivaPortal(Gtk.Window):
     def on_install_brave(self, _w):
         self.install_flatpak("com.brave.Browser", "Brave")
 
-    def on_install_chrome(self, _w):
-        self.install_flatpak("com.google.Chrome", "Chrome")
+    def on_install_gaming(self, _w):
+        cmd = [
+            "bash", "-c",
+            "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
+            "flatpak install -y flathub " + " ".join(GAMING_FLATPAKS),
+        ]
+        self.run_bg(self.t["c1_t"], cmd, f"{self.t['c1_t']} OK!", "Error")
 
-    def on_install_edge(self, _w):
-        self.install_flatpak("com.microsoft.Edge", "Microsoft Edge")
+    def on_install_streaming(self, _w):
+        cmd = [
+            "bash", "-c",
+            "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
+            "flatpak install -y flathub " + " ".join(STREAMING_FLATPAKS),
+        ]
+        self.run_bg(self.t["c2_t"], cmd, f"{self.t['c2_t']} OK!", "Error")
 
     def on_cedelia_suite(self, _w):
-        dlg = Gtk.Dialog(title="Suite Cedelia 1.0 — Sponsor officiel ShivaOS", transient_for=self, flags=0)
-        dlg.set_default_size(560, 420)
+        dlg = Gtk.Dialog(title="Suite Cedelia 1.0 — Sponsor ShivaOS", transient_for=self, flags=0)
+        dlg.set_default_size(560, 440)
         box = dlg.get_content_area()
         box.set_spacing(10)
         box.set_margin_top(16)
@@ -493,12 +740,18 @@ class ShivaPortal(Gtk.Window):
         box.set_margin_start(18)
         box.set_margin_end(18)
 
-        intro = Gtk.Label(
-            label="Écosystème Cedelia (sobre, vert, sans IA imposée) — accès direct :",
-            xalign=0,
-        )
+        head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        ced_logo = "/usr/share/pixmaps/cedelia-logo.png"
+        if os.path.isfile(ced_logo):
+            try:
+                px = GdkPixbuf.Pixbuf.new_from_file_at_scale(ced_logo, 34, 34, True)
+                head.pack_start(Gtk.Image.new_from_pixbuf(px), False, False, 0)
+            except Exception:
+                pass
+        intro = Gtk.Label(label="Suite Cedelia 1.0 — cedelia.org (vert, rapide, sans IA)", xalign=0)
         intro.get_style_context().add_class("card-title")
-        box.pack_start(intro, False, False, 0)
+        head.pack_start(intro, True, True, 0)
+        box.pack_start(head, False, False, 0)
 
         grid = Gtk.Grid(column_spacing=8, row_spacing=8)
         grid.set_column_homogeneous(True)
@@ -512,7 +765,7 @@ class ShivaPortal(Gtk.Window):
             ("Calendar", "https://calendar.cedelia.org/"),
             ("Contacts", "https://contacts.cedelia.org/"),
             ("Authenticator", "https://authenticator.cedelia.org/"),
-            ("Mon compte", "https://account.cedelia.org/"),
+            ("Account SSO", "https://account.cedelia.org/"),
         ]
         for idx, (label, url) in enumerate(services):
             b = Gtk.Button(label=label)
@@ -522,11 +775,11 @@ class ShivaPortal(Gtk.Window):
         box.pack_start(grid, False, False, 4)
 
         mail_info = Gtk.Label(
-            label="Cedelia Mail — Configuration Thunderbird / IMAP & SMTP :\n"
-                  "• IMAP : mail.cedelia.org:993 (SSL/TLS) — Dovecot Maildir\n"
+            label="Cedelia Mail — Thunderbird / IMAP & SMTP (TLS) :\n"
+                  "• IMAP : mail.cedelia.org:993 (SSL/TLS)\n"
                   "• SMTP : mail.cedelia.org:587 (STARTTLS)\n"
-                  "• Autoconfig Thunderbird : autoconfig.cedelia.org/mail/config-v1.1.xml\n"
-                  "• Identifiant : adresse complète + mot de passe d'application (account.cedelia.org)",
+                  "• Autoconfig : autoconfig.cedelia.org/mail/config-v1.1.xml\n"
+                  "• Login : email + app password (account.cedelia.org)",
             xalign=0,
         )
         mail_info.set_line_wrap(True)
@@ -534,13 +787,21 @@ class ShivaPortal(Gtk.Window):
         box.pack_start(mail_info, False, False, 6)
 
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        btn_tb = Gtk.Button(label="Installer Thunderbird (Flatpak)")
+        btn_tb = Gtk.Button(label="Thunderbird (Flatpak)")
         btn_tb.get_style_context().add_class("btn-primary")
         btn_tb.connect("clicked", lambda _b: (dlg.destroy(), self.install_flatpak("org.mozilla.Thunderbird", "Thunderbird")))
-        btn_close = Gtk.Button(label="Fermer")
+        btn_ch = Gtk.Button(label="Chrome")
+        btn_ch.get_style_context().add_class("btn-secondary")
+        btn_ch.connect("clicked", lambda _b: (dlg.destroy(), self.install_flatpak("com.google.Chrome", "Chrome")))
+        btn_ed = Gtk.Button(label="Edge")
+        btn_ed.get_style_context().add_class("btn-secondary")
+        btn_ed.connect("clicked", lambda _b: (dlg.destroy(), self.install_flatpak("com.microsoft.Edge", "Microsoft Edge")))
+        btn_close = Gtk.Button(label=self.t["close"])
         btn_close.get_style_context().add_class("btn-secondary")
         btn_close.connect("clicked", lambda _b: dlg.destroy())
         row.pack_start(btn_tb, False, False, 0)
+        row.pack_start(btn_ch, False, False, 0)
+        row.pack_start(btn_ed, False, False, 0)
         row.pack_end(btn_close, False, False, 0)
         box.pack_end(row, False, False, 0)
 
@@ -548,55 +809,26 @@ class ShivaPortal(Gtk.Window):
         dlg.run()
         dlg.destroy()
 
-    def on_toggle_autostart(self, widget):
-        os.makedirs(os.path.dirname(self.autostart_flag), exist_ok=True)
-        if widget.get_active():
-            open(self.autostart_flag, "w").close()
-            self.set_status("ShivaOS Portal s'ouvrira au démarrage.")
-        else:
-            if os.path.isfile(self.autostart_flag):
-                os.remove(self.autostart_flag)
-            self.set_status("Ouverture automatique au démarrage désactivée.")
-
-    def on_toggle_unused_anchor(self):
-        pass
-
-    def on_install_gaming(self, _w):
-        cmd = [
-            "bash", "-c",
-            "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
-            "flatpak install -y flathub " + " ".join(GAMING_FLATPAKS),
-        ]
-        self.run_bg("Installation du pack Gaming", cmd, "Pack Gaming installé !", "Erreur lors de l'installation du pack Gaming.")
-
-    def on_install_streaming(self, _w):
-        cmd = [
-            "bash", "-c",
-            "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
-            "flatpak install -y flathub " + " ".join(STREAMING_FLATPAKS),
-        ]
-        self.run_bg("Installation du pack Streaming", cmd, "Pack Streaming installé !", "Erreur lors de l'installation du pack Streaming.")
-
     def on_battlenet(self, _w):
         subprocess.Popen(["lutris", "lutris:install/battlenet"])
-        self.set_status("Installeur Battle.net ouvert dans Lutris.")
+        self.set_status("Battle.net -> Lutris")
 
     def on_kernel(self, _w):
         subprocess.Popen(["/usr/bin/shivaos-kernel-gui"])
-        self.set_status("ShivaOS Kernel Manager ouvert.")
+        self.set_status("ShivaOS Kernel Manager")
 
     def on_live_start(self, _w):
         subprocess.Popen(["konsole", "-e", "/usr/bin/shivaos-live"])
-        self.set_status("ShivaOS Live lancé.")
+        self.set_status("ShivaOS Live")
 
     def on_live_stop(self, _w):
-        self.run_bg("Arrêt de ShivaOS Live", ["/usr/bin/shivaos-live", "--stop"], "ShivaOS Live désactivé.", "Erreur lors de l'arrêt.")
+        self.run_bg("ShivaOS Live", ["/usr/bin/shivaos-live", "--stop"], "OK", "Error")
 
     def on_upgrade(self, _w):
-        self.run_bg("Mise à jour ShivaOS 45", ["pkexec", "bootc", "upgrade"], "Mise à jour prête !", "Échec ou aucune mise à jour.", True)
+        self.run_bg(self.t["c7_t"], ["pkexec", "bootc", "upgrade"], "OK — reboot!", "Error / up to date", True)
 
     def on_rollback(self, _w):
-        self.run_bg("Rollback en cours", ["pkexec", "bootc", "rollback"], "Rollback prêt !", "Rollback impossible.", True)
+        self.run_bg("Rollback", ["pkexec", "bootc", "rollback"], "Rollback OK!", "Error", True)
 
     def get_account_label(self):
         cfg_path = os.path.expanduser("~/.config/shivaos-account.json")
@@ -608,7 +840,7 @@ class ShivaPortal(Gtk.Window):
                     return f"@{u}"
             except Exception:
                 pass
-        return "Mon compte"
+        return self.t["acct"]
 
     def on_account_dialog(self, _w):
         cfg_path = os.path.expanduser("~/.config/shivaos-account.json")
@@ -620,8 +852,8 @@ class ShivaPortal(Gtk.Window):
             except Exception:
                 connected = None
 
-        dlg = Gtk.Dialog(title="Compte ShivaOS 45", transient_for=self, flags=0)
-        dlg.set_default_size(420, 260)
+        dlg = Gtk.Dialog(title="ShivaOS Account", transient_for=self, flags=0)
+        dlg.set_default_size(420, 240)
         box = dlg.get_content_area()
         box.set_spacing(10)
         box.set_margin_top(16)
@@ -630,74 +862,47 @@ class ShivaPortal(Gtk.Window):
         box.set_margin_end(18)
 
         if connected and connected.get("token"):
-            info = Gtk.Label(
-                label=f"Connecté en tant que @{connected.get('username', '?')}\n"
-                      f"Ton avatar forum est synchronisé automatiquement\n"
-                      f"(écran de login, menu Démarrer & ShivaOS Live).",
-                xalign=0,
-            )
-            box.pack_start(info, False, False, 0)
+            box.pack_start(Gtk.Label(label=f"@{connected.get('username', '?')} — synced with shivaos.com/forum/", xalign=0), False, False, 0)
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            btn_sync = Gtk.Button(label="Synchroniser maintenant")
+            btn_sync = Gtk.Button(label="Sync")
             btn_sync.get_style_context().add_class("btn-primary")
-            btn_web = Gtk.Button(label="Ouvrir mon profil")
+            btn_web = Gtk.Button(label="Profile")
             btn_web.get_style_context().add_class("btn-secondary")
-            btn_out = Gtk.Button(label="Déconnecter")
+            btn_out = Gtk.Button(label="Logout")
             btn_out.get_style_context().add_class("btn-secondary")
-
-            def do_sync(_b):
-                subprocess.Popen(["/usr/bin/shivaos-account-sync"])
-                self.set_status("Synchronisation de l'avatar lancée.")
-                dlg.destroy()
-
-            def do_out(_b):
-                try:
-                    os.remove(cfg_path)
-                except Exception:
-                    pass
-                self.acct_btn.set_label("Mon compte")
-                self.set_status("Compte ShivaOS déconnecté.")
-                dlg.destroy()
-
-            btn_sync.connect("clicked", do_sync)
+            btn_sync.connect("clicked", lambda _b: (subprocess.Popen(["/usr/bin/shivaos-account-sync"]), dlg.destroy()))
             btn_web.connect("clicked", lambda _b: subprocess.Popen(["xdg-open", "https://shivaos.com/forum/profile.php"]))
-            btn_out.connect("clicked", do_out)
+            btn_out.connect("clicked", lambda _b: (os.path.isfile(cfg_path) and os.remove(cfg_path), dlg.destroy()))
             row.pack_start(btn_sync, False, False, 0)
             row.pack_start(btn_web, False, False, 0)
             row.pack_start(btn_out, False, False, 0)
             box.pack_start(row, False, False, 4)
         else:
-            lbl = Gtk.Label(
-                label="Connecte ton compte shivaos.com/forum pour synchroniser\nton pseudo et ton avatar sur tout l'OS (aucun mot de passe stocké).",
-                xalign=0,
-            )
-            box.pack_start(lbl, False, False, 0)
             e_user = Gtk.Entry()
-            e_user.set_placeholder_text("Pseudo ou e-mail")
+            e_user.set_placeholder_text("Username / email")
             e_pass = Gtk.Entry()
-            e_pass.set_placeholder_text("Mot de passe")
+            e_pass.set_placeholder_text("Password")
             e_pass.set_visibility(False)
             box.pack_start(e_user, False, False, 0)
             box.pack_start(e_pass, False, False, 0)
             msg_lbl = Gtk.Label(label="", xalign=0)
             box.pack_start(msg_lbl, False, False, 0)
-
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            btn_login = Gtk.Button(label="Se connecter")
+            btn_login = Gtk.Button(label="Login")
             btn_login.get_style_context().add_class("btn-primary")
-            btn_reg = Gtk.Button(label="Créer un compte")
+            btn_reg = Gtk.Button(label="Register")
             btn_reg.get_style_context().add_class("btn-secondary")
 
             def do_login(_b):
                 payload = json.dumps({
                     "username": e_user.get_text().strip(),
                     "password": e_pass.get_text(),
-                    "label": "ShivaOS 45 Portal",
+                    "label": "ShivaOS 45.1 Portal",
                 }).encode("utf-8")
                 req = urllib.request.Request(
                     "https://shivaos.com/forum/api.php?action=login",
                     data=payload,
-                    headers={"Content-Type": "application/json", "User-Agent": "ShivaOS-Portal/45"},
+                    headers={"Content-Type": "application/json", "User-Agent": "ShivaOS-Portal/45.1"},
                     method="POST",
                 )
                 try:
@@ -706,20 +911,14 @@ class ShivaPortal(Gtk.Window):
                     if res.get("ok") and res.get("token"):
                         os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
                         with open(cfg_path, "w", encoding="utf-8") as f:
-                            json.dump({
-                                "token": res["token"],
-                                "username": res["user"]["username"],
-                                "avatar_hash": "",
-                            }, f, indent=2)
+                            json.dump({"token": res["token"], "username": res["user"]["username"], "avatar_hash": ""}, f, indent=2)
                         os.chmod(cfg_path, 0o600)
-                        self.acct_btn.set_label(f"@{res['user']['username']}")
                         subprocess.Popen(["/usr/bin/shivaos-account-sync"])
-                        self.set_status(f"Connecté (@{res['user']['username']}) — avatar synchronisé !")
                         dlg.destroy()
                     else:
-                        msg_lbl.set_text(res.get("error", "Connexion refusée."))
+                        msg_lbl.set_text(res.get("error", "Denied"))
                 except Exception:
-                    msg_lbl.set_text("Identifiants invalides ou serveur injoignable.")
+                    msg_lbl.set_text("Invalid credentials or offline.")
 
             btn_login.connect("clicked", do_login)
             btn_reg.connect("clicked", lambda _b: subprocess.Popen(["xdg-open", "https://shivaos.com/forum/auth.php?action=register"]))
@@ -731,179 +930,114 @@ class ShivaPortal(Gtk.Window):
         dlg.run()
         dlg.destroy()
 
-    def on_kde_region(self, _w):
-        dlg = Gtk.Dialog(title="Langue de ShivaOS 45", transient_for=self, flags=0)
-        dlg.set_default_size(340, 220)
-        box = dlg.get_content_area()
-        box.set_spacing(10)
-        box.set_margin_top(14)
-        box.set_margin_bottom(14)
-        box.set_margin_start(16)
-        box.set_margin_end(16)
-
-        lbl = Gtk.Label(label="Choisis la langue du système (effet au prochain login) :", xalign=0)
-        lbl.set_line_wrap(True)
-        box.pack_start(lbl, False, False, 0)
-
-        combo = Gtk.ComboBoxText()
-        locales = [
-            ("fr_FR.UTF-8", "Français (France)"),
-            ("fr_BE.UTF-8", "Français (Belgique)"),
-            ("fr_CH.UTF-8", "Français (Suisse)"),
-            ("en_US.UTF-8", "English (US)"),
-            ("en_GB.UTF-8", "English (UK)"),
-            ("de_DE.UTF-8", "Deutsch"),
-            ("es_ES.UTF-8", "Español"),
-            ("it_IT.UTF-8", "Italiano"),
-            ("nl_BE.UTF-8", "Nederlands (België)"),
-        ]
-        for code, name in locales:
-            combo.append(code, name)
-        combo.set_active(0)
-        box.pack_start(combo, False, False, 0)
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        btn_apply = Gtk.Button(label="Appliquer")
-        btn_apply.get_style_context().add_class("btn-primary")
-        btn_adv = Gtk.Button(label="Avancé (KDE)")
-        btn_adv.get_style_context().add_class("btn-secondary")
-
-        def apply_lang(_b):
-            code = combo.get_active_id() or "fr_FR.UTF-8"
-            short = code.split(".")[0]
-            subprocess.Popen(["pkexec", "localectl", "set-locale", f"LANG={code}"])
-            subprocess.Popen(["kwriteconfig6", "--file", "plasma-localerc", "--group", "Formats", "--key", "LANG", code])
-            subprocess.Popen(["kwriteconfig6", "--file", "plasma-localerc", "--group", "Translations", "--key", "LANGUAGE", short])
-            self.set_status(f"Langue OS configurée sur {code} (redémarre ta session).")
-            dlg.destroy()
-
-        btn_apply.connect("clicked", apply_lang)
-        btn_adv.connect("clicked", lambda _b: (subprocess.Popen(["systemsettings", "kcm_regionandlang"]), dlg.destroy()))
-        row.pack_start(btn_apply, False, False, 0)
-        row.pack_start(btn_adv, False, False, 0)
-        box.pack_start(row, False, False, 4)
-
-        dlg.show_all()
-        dlg.run()
-        dlg.destroy()
-
     def on_keyboard_dialog(self, _w):
-        dlg = Gtk.Dialog(title="Disposition du clavier", transient_for=self, flags=0)
-        dlg.set_default_size(340, 220)
+        dlg = Gtk.Dialog(title=self.t["keyboard"], transient_for=self, flags=0)
+        dlg.set_default_size(340, 200)
         box = dlg.get_content_area()
         box.set_spacing(10)
         box.set_margin_top(14)
         box.set_margin_bottom(14)
         box.set_margin_start(16)
         box.set_margin_end(16)
-
-        lbl = Gtk.Label(label="Choisis la disposition du clavier :", xalign=0)
-        box.pack_start(lbl, False, False, 0)
-
         combo = Gtk.ComboBoxText()
-        layouts = [
-            ("fr", "Français (AZERTY)"),
-            ("be", "Belge (AZERTY)"),
-            ("ch", "Suisse (QWERTZ)"),
-            ("us", "Américain (QWERTY)"),
-            ("gb", "Britannique (QWERTY)"),
-            ("de", "Allemand (QWERTZ)"),
-            ("es", "Espagnol (QWERTY)"),
-        ]
-        for code, name in layouts:
+        for code, name in [
+            ("fr", "Français (AZERTY)"), ("be", "Belge (AZERTY)"), ("ch", "Suisse (QWERTZ)"),
+            ("us", "English (US QWERTY)"), ("gb", "English (UK QWERTY)"),
+            ("de", "Deutsch (QWERTZ)"), ("es", "Español (QWERTY)"), ("it", "Italiano"), ("nl", "Nederlands"),
+        ]:
             combo.append(code, name)
         combo.set_active(0)
         box.pack_start(combo, False, False, 0)
-
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        btn_apply = Gtk.Button(label="Appliquer")
+        btn_apply = Gtk.Button(label="Apply")
         btn_apply.get_style_context().add_class("btn-primary")
-        btn_adv = Gtk.Button(label="Avancé (KDE)")
+        btn_adv = Gtk.Button(label="KDE Settings")
         btn_adv.get_style_context().add_class("btn-secondary")
-
-        def apply_layout(_b):
-            code = combo.get_active_id() or "fr"
-            subprocess.Popen(["pkexec", "localectl", "set-x11-keymap", code])
-            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", code])
-            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "Use", "true"])
-            subprocess.Popen(["qdbus6", "org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts.setLayout", "0"])
-            self.set_status(f"Clavier configuré sur {code.upper()}.")
-            dlg.destroy()
-
-        btn_apply.connect("clicked", apply_layout)
+        btn_apply.connect("clicked", lambda _b: (
+            subprocess.Popen(["pkexec", "localectl", "set-x11-keymap", combo.get_active_id() or "fr"]),
+            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", combo.get_active_id() or "fr"]),
+            dlg.destroy(),
+        ))
         btn_adv.connect("clicked", lambda _b: (subprocess.Popen(["systemsettings", "kcm_keyboard"]), dlg.destroy()))
         row.pack_start(btn_apply, False, False, 0)
         row.pack_start(btn_adv, False, False, 0)
         box.pack_start(row, False, False, 4)
+        dlg.show_all()
+        dlg.run()
+        dlg.destroy()
 
+    def on_kde_region(self, _w):
+        dlg = Gtk.Dialog(title=self.t["os_lang"], transient_for=self, flags=0)
+        dlg.set_default_size(340, 200)
+        box = dlg.get_content_area()
+        box.set_spacing(10)
+        box.set_margin_top(14)
+        box.set_margin_bottom(14)
+        box.set_margin_start(16)
+        box.set_margin_end(16)
+        combo = Gtk.ComboBoxText()
+        for code, name in [
+            ("fr_FR.UTF-8", "Français (FR)"), ("fr_BE.UTF-8", "Français (BE)"),
+            ("en_US.UTF-8", "English (US)"), ("en_GB.UTF-8", "English (UK)"),
+            ("es_ES.UTF-8", "Español"), ("de_DE.UTF-8", "Deutsch"),
+            ("it_IT.UTF-8", "Italiano"), ("nl_NL.UTF-8", "Nederlands"),
+            ("ja_JP.UTF-8", "日本語"), ("ko_KR.UTF-8", "한국어"), ("zh_CN.UTF-8", "简体中文"),
+        ]:
+            combo.append(code, name)
+        combo.set_active(0)
+        box.pack_start(combo, False, False, 0)
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        btn_apply = Gtk.Button(label="Apply")
+        btn_apply.get_style_context().add_class("btn-primary")
+        btn_adv = Gtk.Button(label="KDE Settings")
+        btn_adv.get_style_context().add_class("btn-secondary")
+        btn_apply.connect("clicked", lambda _b: (
+            subprocess.Popen(["pkexec", "localectl", "set-locale", f"LANG={combo.get_active_id() or 'fr_FR.UTF-8'}"]),
+            subprocess.Popen(["kwriteconfig6", "--file", "plasma-localerc", "--group", "Formats", "--key", "LANG", combo.get_active_id() or "fr_FR.UTF-8"]),
+            dlg.destroy(),
+        ))
+        btn_adv.connect("clicked", lambda _b: (subprocess.Popen(["systemsettings", "kcm_regionandlang"]), dlg.destroy()))
+        row.pack_start(btn_apply, False, False, 0)
+        row.pack_start(btn_adv, False, False, 0)
+        box.pack_start(row, False, False, 4)
         dlg.show_all()
         dlg.run()
         dlg.destroy()
 
     def on_announcements(self, _w):
-        self.set_status("Chargement des annonces ShivaOS...")
-
         def worker():
-            try:
-                req_f = urllib.request.Request(
-                    "https://shivaos.com/forum/api.php?action=announcements",
-                    headers={"User-Agent": "ShivaOS-Portal/45"},
-                )
-                with urllib.request.urlopen(req_f, timeout=6) as resp:
-                    fdata = json.loads(resp.read().decode("utf-8"))
-                frows = fdata.get("announcements", [])
-                if frows:
-                    lines = [f"• {e.get('date', '')} — {e.get('title', '')}\n  {e.get('notes', '')}" for e in frows[:5]]
-                    GLib.idle_add(self.show_info, "Annonces Forum ShivaOS 45", "\n\n".join(lines))
-                    self.set_status("Prêt.")
-                    return
-            except Exception:
-                pass
-            try:
-                req = urllib.request.Request(
-                    "https://shivaos.com/config.json",
-                    headers={"User-Agent": "ShivaOS-Portal/45"},
-                )
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                ver = data.get("version", "45")
-                upd = data.get("updatedAt", "—")
-                entries = data.get("changelog", [])
-                if entries:
-                    lines = [f"• {e.get('date', '')} — {e.get('title', '')}\n  {e.get('notes', '')}" for e in entries[:5]]
-                    body = "\n\n".join(lines)
-                else:
-                    body = f"ShivaOS {ver} est à jour ({upd}).\nRejoins Discord pour toutes les annonces en direct."
-                title = f"Annonces ShivaOS {ver} ({upd})"
-            except Exception:
-                title = "Annonces ShivaOS 45"
-                body = "Impossible de joindre shivaos.com pour le moment.\nVérifie ta connexion ou consulte Discord."
-            GLib.idle_add(self.show_info, title, body)
-            self.set_status("Prêt.")
+            for url, key in [
+                ("https://shivaos.com/forum/api.php?action=announcements", "announcements"),
+                ("https://shivaos.com/config.json", "changelog"),
+            ]:
+                try:
+                    req = urllib.request.Request(url, headers={"User-Agent": "ShivaOS-Portal/45.1"})
+                    with urllib.request.urlopen(req, timeout=8) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    rows = data.get(key, [])
+                    if rows:
+                        lines = [f"• {e.get('date', '')} — {e.get('title') or e.get('version', '')}\n  {e.get('notes', '')}" for e in rows[:5]]
+                        GLib.idle_add(self.show_info, self.t["news"], "\n\n".join(lines))
+                        return
+                except Exception:
+                    continue
+            GLib.idle_add(self.show_info, self.t["news"], "Offline — https://shivaos.com/forum/")
 
         threading.Thread(target=worker, daemon=True).start()
 
     def on_about(self, _w):
-        body = (
-            f"ShivaOS 45 — KDE Plasma 6 Gaming (bootc immuable)\n"
-            f"Noyau actif : {platform.release()}\n"
-            f"Architecture : {platform.machine()}\n\n"
-            f"Images :\n"
-            f"• AMD / Intel : quay.io/freuja/shivaos:latest\n"
-            f"• NVIDIA : quay.io/freuja/shivaos-nvidia:latest\n\n"
+        self.show_info(
+            "ShivaOS 45.1",
+            f"ShivaOS 45.1 — KDE Plasma 6 Gaming (bootc)\n"
+            f"Kernel : {platform.release()}\n"
+            f"Default browser : Cedelia Browser (cedelia.org)\n\n"
             f"Site : https://shivaos.com\n"
-            f"Discord : https://discord.gg/GcjZeYh77C"
+            f"Forum : https://shivaos.com/forum/\n"
+            f"Discord : https://discord.gg/GcjZeYh77C",
         )
-        self.show_info("À propos de ShivaOS 45", body)
 
     def show_info(self, title, body):
-        dlg = Gtk.MessageDialog(
-            transient_for=self,
-            flags=0,
-            message_type=Gtk.MessageType.INFO,
-            buttons=Gtk.ButtonsType.OK,
-            text=title,
-        )
+        dlg = Gtk.MessageDialog(transient_for=self, flags=0, message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK, text=title)
         dlg.format_secondary_text(body)
         dlg.run()
         dlg.destroy()

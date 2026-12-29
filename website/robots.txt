@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /forum/data/
+Disallow: /forum/uploads/
+
+Sitemap: https://shivaos.com/sitemap.xml

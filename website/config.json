@@ -17,6 +17,12 @@
   "facebookUrl": "https://www.facebook.com/profile.php?id=61560843292345",
   "changelog": [
     {
+      "date": "2026-12-29",
+      "version": "ShivaOS 45.1",
+      "tag": "Release",
+      "notes": "Intégration native de Cedelia Browser 1.0.0-beta1 (Chromium 160, RPM signé GPG, navigateur par défaut + Cedelia Search), nouveau ShivaOS Portal v45.1 premium multilingue (9 langues : FR/EN/ES/DE/IT/NL/JA/KO/ZH, Suite Cedelia 1.0, Thunderbird IMAP/SMTP TLS, pastilles Installé, avatar rond, logs temps réel) et GRUB ShivaOS 45 natif (/usr/lib/os-release)."
+    },
+    {
       "date": "2026-12-28",
       "version": "ShivaOS 45 Final",
       "tag": "Release",

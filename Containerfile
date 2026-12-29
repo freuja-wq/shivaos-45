@@ -250,7 +250,36 @@ RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xd
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-branded-v7"
+STAMP="${HOME}/.config/.shivaos-45-branded-v8"
+# Nettoie toujours l'ancien pin Bazzite Portal (yafti_gtk) dans la barre des tâches Plasma des utilisateurs existants
+APPLETS_RC="${HOME}/.config/plasma-org.kde.plasma.desktop-appletsrc"
+if [ -f "$APPLETS_RC" ] && grep -q 'yafti_gtk' "$APPLETS_RC"; then
+  sed -i 's/io\.github\.ublue_os\.yafti_gtk\.desktop/shivaos-portal.desktop/g' "$APPLETS_RC" || true
+  if command -v qdbus6 >/dev/null 2>&1; then
+    for _i in 1 2 3 4 5; do
+      qdbus6 org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
+      sleep 1
+    done
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+      const fixList = (v) => {
+        const arr = Array.isArray(v) ? v : (typeof v === "string" ? v.split(",") : []);
+        return arr.filter(Boolean).map(x => x.replace(/io\.github\.ublue_os\.yafti_gtk\.desktop/g, "shivaos-portal.desktop"));
+      };
+      panels().forEach(p => p.widgets().forEach(w => {
+        if (w.type === "org.kde.plasma.kickoff") {
+          w.currentConfigGroup = ["General"];
+          w.writeConfig("favorites", fixList(w.readConfig("favorites", "")));
+          w.reloadConfig();
+        }
+        if (w.type === "org.kde.plasma.icontasks") {
+          w.currentConfigGroup = ["General"];
+          w.writeConfig("launchers", fixList(w.readConfig("launchers", "")));
+          w.reloadConfig();
+        }
+      }));
+    ' >/dev/null 2>&1 || true
+  fi
+fi
 # Ouvre ShivaOS Portal au 1er démarrage (et ensuite si la case "Ouvrir au démarrage" est cochée)
 PORTAL_STAMP="${HOME}/.config/.shivaos-portal-shown"
 PORTAL_AUTO="${HOME}/.config/.shivaos-portal-autostart"

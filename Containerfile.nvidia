@@ -29,6 +29,42 @@ COPY configs/kcm-about-distrorc /etc/xdg/kcm-about-distrorc
 COPY configs/shivaos-logo.jpg /usr/share/pixmaps/shivaos-logo.jpg
 COPY configs/shivaos-plymouth.png /usr/share/pixmaps/shivaos-plymouth.png
 COPY configs/shivaos-wallpaper.jpg /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg
+COPY website/cedelia-logo.png /usr/share/pixmaps/cedelia-logo.png
+
+# --- Cedelia Browser (navigateur par défaut ShivaOS 45.1) ---
+RUN curl -fsSL https://updates.cedelia.org/rpm/cedelia-browser.repo \
+      -o /etc/yum.repos.d/cedelia-browser.repo \
+    && rpm --import https://updates.cedelia.org/keys/RPM-GPG-KEY-cedelia-browser.asc \
+    && dnf5 -y install --enablerepo=cedelia-browser-beta cedelia-browser \
+    && dnf5 clean all
+
+# Navigateur par défaut système (XDG / KDE Plasma 6)
+RUN mkdir -p /etc/xdg \
+    && printf '%s\n' \
+      '[Default Applications]' \
+      'text/html=cedelia-browser.desktop' \
+      'application/xhtml+xml=cedelia-browser.desktop' \
+      'application/pdf=cedelia-browser.desktop' \
+      'x-scheme-handler/http=cedelia-browser.desktop' \
+      'x-scheme-handler/https=cedelia-browser.desktop' \
+      > /etc/xdg/mimeapps.list \
+    && printf '%s\n' \
+      '[General]' \
+      'BrowserApplication=cedelia-browser.desktop' \
+      > /etc/xdg/kdeglobals
+
+# Page d'accueil & moteur de recherche par défaut : Cedelia Search (modifiables par l'utilisateur)
+RUN mkdir -p /etc/chromium/policies/recommended \
+    && printf '%s\n' \
+      '{' \
+      '  "HomepageLocation": "https://cedelia.org/",' \
+      '  "HomepageIsNewTabPage": false,' \
+      '  "DefaultSearchProviderEnabled": true,' \
+      '  "DefaultSearchProviderName": "Cedelia Search",' \
+      '  "DefaultSearchProviderSearchURL": "https://cedelia.org/?q={searchTerms}",' \
+      '  "DefaultSearchProviderSuggestURL": "https://cedelia.org/v1/search/suggest?q={searchTerms}"' \
+      '}' \
+      > /etc/chromium/policies/recommended/cedelia-search.json
 
 # Remplace le logo Plymouth de boot par le logo S ShivaOS 45 + régénère l'initramfs
 RUN for f in /usr/share/plymouth/themes/spinner/watermark.png /usr/share/plymouth/themes/bazzite/watermark.png; do \
@@ -96,6 +132,9 @@ RUN mkdir -p /usr/share/icons/hicolor/160x160/apps /usr/share/icons/hicolor/256x
 # Remplace TOUTES les références à Bazzite Portal (yafti_gtk) dans les pins Plasma par ShivaOS Portal
 RUN grep -rl 'yafti_gtk' /usr/share/plasma /etc 2>/dev/null \
       | xargs -r sed -i 's/io\.github\.ublue_os\.yafti_gtk\.desktop/shivaos-portal.desktop/g' || true
+# Épingle aussi Cedelia Browser à la place de preferred://browser
+RUN grep -rl 'preferred://browser' /usr/share/plasma/shells 2>/dev/null \
+      | xargs -r sed -i 's|preferred://browser|applications:cedelia-browser.desktop|g' || true
 
 # Supprimer complètement Bazzite Portal (yafti_gtk), bazzite-updater, docs & leur autostart
 RUN rm -rf /usr/share/applications/*bazzite-portal*.desktop \

@@ -648,14 +648,20 @@ class ShivaPortal(Gtk.Window):
         GLib.timeout_add(120, pulse)
 
         def append_chunk(text):
-            if "\r" in text:
-                parts = text.split("\r")
-                end_it = buf.get_end_iter()
-                line_start = buf.get_iter_at_line(end_it.get_line())
-                buf.delete(line_start, end_it)
-                buf.insert(buf.get_end_iter(), parts[-1])
-            else:
-                buf.insert(buf.get_end_iter(), text)
+            import re
+            text = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text)
+            if not text:
+                return
+            for part in text.splitlines(keepends=True):
+                if "\r" in part:
+                    segs = [s for s in part.split("\r") if s != ""]
+                    end_it = buf.get_end_iter()
+                    line_start = buf.get_iter_at_line(end_it.get_line())
+                    if segs:
+                        buf.delete(line_start, end_it)
+                        buf.insert(buf.get_end_iter(), segs[-1])
+                else:
+                    buf.insert(buf.get_end_iter(), part)
             mark = buf.create_mark(None, buf.get_end_iter(), False)
             tv.scroll_to_mark(mark, 0.0, False, 0.0, 1.0)
             buf.delete_mark(mark)
@@ -670,22 +676,27 @@ class ShivaPortal(Gtk.Window):
             if reboot_prompt and rc == 0:
                 btn_reboot.set_sensitive(True)
 
+        append_chunk(f"▶ {' '.join(cmd)}\n⏳ En cours (authentification ou téléchargement)...\n\n")
+
         def worker():
             try:
-                proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                buf_bytes = b""
+                proc = subprocess.Popen(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    bufsize=0,
+                )
+                fd = proc.stdout.fileno()
                 while True:
-                    ch = proc.stdout.read(128)
-                    if not ch:
-                        if buf_bytes:
-                            GLib.idle_add(append_chunk, buf_bytes.decode("utf-8", errors="replace"))
+                    chunk = os.read(fd, 1024)
+                    if not chunk:
                         break
-                    buf_bytes += ch
-                    if b"\n" in buf_bytes or b"\r" in buf_bytes:
-                        txt = buf_bytes.decode("utf-8", errors="replace")
-                        buf_bytes = b""
+                    txt = chunk.decode("utf-8", errors="replace")
+                    if txt:
                         GLib.idle_add(append_chunk, txt)
                 rc = proc.wait()
+                if rc != 0:
+                    GLib.idle_add(append_chunk, f"\n[EXIT {rc}]\n")
             except Exception as exc:
                 GLib.idle_add(append_chunk, f"\n[ERROR] {exc}\n")
                 rc = 1

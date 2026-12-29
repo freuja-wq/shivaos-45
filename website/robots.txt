@@ -2,5 +2,15 @@ User-agent: *
 Allow: /
 Disallow: /forum/data/
 Disallow: /forum/uploads/
+Disallow: /live.php
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
 
 Sitemap: https://shivaos.com/sitemap.xml

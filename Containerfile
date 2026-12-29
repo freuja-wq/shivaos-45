@@ -35,8 +35,8 @@ COPY website/cedelia-logo.png /usr/share/pixmaps/cedelia-logo.png
 RUN curl -fsSL https://updates.cedelia.org/rpm/cedelia-browser.repo \
       -o /etc/yum.repos.d/cedelia-browser.repo \
     && rpm --import https://updates.cedelia.org/keys/RPM-GPG-KEY-cedelia-browser.asc \
-    && dnf5 -y install --enablerepo=cedelia-browser-beta --refresh cedelia-browser-1.0.0-0.6.beta6.fc45 \
-    && rpm -q cedelia-browser | grep -qx 'cedelia-browser-1.0.0-0.6.beta6.fc45.x86_64' \
+    && dnf5 -y install --enablerepo=cedelia-browser-beta --refresh cedelia-browser-1.0.0-0.8.beta8.fc45 \
+    && rpm -q cedelia-browser | grep -qx 'cedelia-browser-1.0.0-0.8.beta8.fc45.x86_64' \
     && echo "CEDELIA_RPM_VERIFIED=$(rpm -q cedelia-browser)" \
     && stat -c 'CHROME_SANDBOX=%a %U:%G %n' /usr/lib64/cedelia-browser/chrome-sandbox \
     && dnf5 clean all

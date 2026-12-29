@@ -31,11 +31,14 @@ COPY configs/shivaos-plymouth.png /usr/share/pixmaps/shivaos-plymouth.png
 COPY configs/shivaos-wallpaper.jpg /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg
 COPY website/cedelia-logo.png /usr/share/pixmaps/cedelia-logo.png
 
-# --- Cedelia Browser (navigateur par défaut ShivaOS 45.1) ---
+# --- Cedelia Browser 1.0.0-0.2.beta2.fc45 (navigateur par défaut ShivaOS 45.1) ---
 RUN curl -fsSL https://updates.cedelia.org/rpm/cedelia-browser.repo \
       -o /etc/yum.repos.d/cedelia-browser.repo \
     && rpm --import https://updates.cedelia.org/keys/RPM-GPG-KEY-cedelia-browser.asc \
-    && dnf5 -y install --enablerepo=cedelia-browser-beta cedelia-browser \
+    && dnf5 -y install --enablerepo=cedelia-browser-beta --refresh cedelia-browser-1.0.0-0.2.beta2.fc45 \
+    && rpm -q cedelia-browser | grep -qx 'cedelia-browser-1.0.0-0.2.beta2.fc45.x86_64' \
+    && echo "CEDELIA_RPM_VERIFIED=$(rpm -q cedelia-browser)" \
+    && stat -c 'CHROME_SANDBOX=%a %U:%G %n' /usr/lib64/cedelia-browser/chrome-sandbox \
     && dnf5 clean all
 
 # Navigateur par défaut système (XDG / KDE Plasma 6)
@@ -53,12 +56,15 @@ RUN mkdir -p /etc/xdg \
       'BrowserApplication=cedelia-browser.desktop' \
       > /etc/xdg/kdeglobals
 
-# Page d'accueil & moteur de recherche par défaut : Cedelia Search (modifiables par l'utilisateur)
+# Page d'accueil, nouvel onglet & moteur de recherche par défaut : Cedelia Search (modifiables par l'utilisateur)
 RUN mkdir -p /etc/chromium/policies/recommended \
     && printf '%s\n' \
       '{' \
       '  "HomepageLocation": "https://cedelia.org/",' \
       '  "HomepageIsNewTabPage": false,' \
+      '  "NewTabPageLocation": "https://cedelia.org/",' \
+      '  "RestoreOnStartup": 4,' \
+      '  "RestoreOnStartupURLs": ["https://cedelia.org/"],' \
       '  "DefaultSearchProviderEnabled": true,' \
       '  "DefaultSearchProviderName": "Cedelia Search",' \
       '  "DefaultSearchProviderSearchURL": "https://cedelia.org/?q={searchTerms}",' \

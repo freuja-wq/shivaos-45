@@ -60,6 +60,16 @@ RUN mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications \
         done \
     && gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
+# Cedelia Bridge v0.2 — WebDAV local (127.0.0.1:4242) + AES-256-GCM en RAM + KWallet/Secret Service
+COPY scripts/cedelia-bridge.py /usr/bin/cedelia-bridge
+COPY configs/cedelia-bridge.service /usr/lib/systemd/user/cedelia-bridge.service
+COPY configs/cedelia-cloud-dolphin.desktop /usr/share/applications/cedelia-cloud-dolphin.desktop
+RUN dnf5 -y install libsecret python3-cryptography \
+    && dnf5 clean all \
+    && chmod 0755 /usr/bin/cedelia-bridge \
+    && chmod 0644 /usr/lib/systemd/user/cedelia-bridge.service /usr/share/applications/cedelia-cloud-dolphin.desktop \
+    && systemctl --global enable cedelia-bridge.service || true
+
 # Navigateur par défaut système (XDG / KDE Plasma 6)
 RUN mkdir -p /etc/xdg \
     && printf '%s\n' \

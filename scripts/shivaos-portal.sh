@@ -46,6 +46,27 @@ combobox button {
     border-radius: 8px;
     padding: 5px 10px;
 }
+combobox window,
+combobox menu,
+menu,
+popover,
+popover.background,
+treeview.view {
+    background-color: #171b22;
+    color: #f4f6f9;
+    border: 1px solid #2e3440;
+}
+menuitem {
+    background-color: #171b22;
+    color: #f4f6f9;
+    padding: 6px 12px;
+}
+menuitem:hover,
+menuitem:selected,
+treeview.view:selected {
+    background-color: #ff4f1f;
+    color: #ffffff;
+}
 .accent-bar {
     background-image: linear-gradient(90deg, #ff4f1f 0%, #ff824f 45%, #37c77f 100%);
     min-height: 3px;

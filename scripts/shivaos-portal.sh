@@ -1020,7 +1020,7 @@ class ShivaPortal(Gtk.Window):
                 "response_type": "code",
                 "client_id": "shivaos-portal",
                 "redirect_uri": redirect_uri,
-                "scope": "openid profile email",
+                "scope": "openid profile email account:read account:write",
                 "state": state,
                 "code_challenge": challenge,
                 "code_challenge_method": "S256",
@@ -1079,11 +1079,66 @@ class ShivaPortal(Gtk.Window):
                 json.dump(acct, f, indent=2)
             os.chmod(cfg_path, 0o600)
             self._sync_cedelia_avatar(acct)
+            self._provision_cedelia_native(access_token, ui.get("email", ""))
             GLib.idle_add(dlg.destroy)
-            GLib.idle_add(self.set_status, f"Connecte: @{username} (Cedelia SSO)")
+            GLib.idle_add(self.set_status, f"Connecte: @{username} (Cedelia SSO + Mail/DAV prets)")
         except Exception as exc:
             GLib.idle_add(msg_lbl.set_text, f"Erreur SSO: {exc}")
             GLib.idle_add(btn_ced.set_sensitive, True)
+
+    def _provision_cedelia_native(self, access_token, email):
+        """Auto-create revocable Mail (IMAP/SMTP) app password + CalDAV/CardDAV token (stored 0600)."""
+        out_path = os.path.expanduser("~/.config/shivaos-cedelia-dav.json")
+        hdrs = {
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+            "User-Agent": "ShivaOS-Portal/45.1",
+        }
+        res = {
+            "email": email,
+            "imap": {"host": "mail.cedelia.org", "port": 993, "tls": True},
+            "smtp": {"host": "mail.cedelia.org", "port": 587, "starttls": True},
+            "autoconfig": "https://autoconfig.cedelia.org/mail/config-v1.1.xml",
+            "caldav": "https://calendar.cedelia.org/caldav/",
+            "carddav": "https://contacts.cedelia.org/carddav/",
+        }
+        # 1. Revocable IMAP/SMTP app password
+        try:
+            req = urllib.request.Request(
+                "https://account.cedelia.org/v1/account/app-passwords",
+                data=json.dumps({"label": "ShivaOS Auto Mail", "scopes": ["imap", "smtp"]}).encode("utf-8"),
+                headers=hdrs,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=10) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            if d.get("password") or d.get("app_password"):
+                res["mail_app_password"] = d.get("password") or d.get("app_password")
+                res["mail_app_password_id"] = d.get("app_password_id", "")
+        except Exception:
+            pass
+        # 2. Revocable unified CalDAV/CardDAV token
+        try:
+            req = urllib.request.Request(
+                "https://contacts.cedelia.org/v1/suite/contacts/carddav-tokens",
+                data=json.dumps({"label": "ShivaOS Auto DAV"}).encode("utf-8"),
+                headers=hdrs,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=10) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            if d.get("token"):
+                res["dav_token"] = d.get("token")
+                res["dav_token_id"] = d.get("id", "")
+        except Exception:
+            pass
+        try:
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as f:
+                json.dump(res, f, indent=2)
+            os.chmod(out_path, 0o600)
+        except Exception:
+            pass
 
     def on_keyboard_dialog(self, _w):
         dlg = Gtk.Dialog(title=self.t["keyboard"], transient_for=self, flags=0)

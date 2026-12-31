@@ -209,11 +209,11 @@ RUN python3 -c 'import base64, gzip; \
     open("/usr/share/pixmaps/shivaos-logo.svgz", "wb").write(gzip.compress(svg.encode("utf-8")))'
 RUN find /usr/share/wallpapers /usr/share/sddm /usr/share/plasmalogin \( -iname "*bazzite*" -o -iname "*convergence*" \) -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.jxl" -o -name "*.webp" \) \
       -exec sh -c 'cp /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg "$1"' _ {} \; 2>/dev/null || true
-RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here-kde*" -o -iname "distributor-logo*" \) -type f -name "*.png" \
+RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here*" -o -iname "distributor-logo*" \) -type f -name "*.png" \
       -exec sh -c 'cp /usr/share/pixmaps/shivaos-plymouth.png "$1"' _ {} \; 2>/dev/null || true
-RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here-kde*" -o -iname "distributor-logo*" \) -type f -name "*.svg" \
+RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here*" -o -iname "distributor-logo*" \) -type f -name "*.svg" \
       -exec sh -c 'cp /usr/share/pixmaps/shivaos-logo.svg "$1"' _ {} \; 2>/dev/null || true
-RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here-kde*" -o -iname "distributor-logo*" \) -type f -name "*.svgz" \
+RUN find /usr/share/icons /usr/share/plasma /usr/share/pixmaps \( -iname "*bazzite*" -o -iname "start-here*" -o -iname "distributor-logo*" \) -type f -name "*.svgz" \
       -exec sh -c 'cp /usr/share/pixmaps/shivaos-logo.svgz "$1"' _ {} \; 2>/dev/null || true
 RUN command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
@@ -297,6 +297,7 @@ if [ -f "$APPLETS_RC" ] && grep -q 'yafti_gtk' "$APPLETS_RC"; then
       panels().forEach(p => p.widgets().forEach(w => {
         if (w.type === "org.kde.plasma.kickoff") {
           w.currentConfigGroup = ["General"];
+          w.writeConfig("icon", "/usr/share/pixmaps/shivaos-plymouth.png");
           w.writeConfig("favorites", fixList(w.readConfig("favorites", "")));
           w.reloadConfig();
         }

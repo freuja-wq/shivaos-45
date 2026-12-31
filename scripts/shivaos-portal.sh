@@ -24,101 +24,215 @@ except Exception:
 
 CSS = b"""
 window {
-    background-color: #0f1012;
-    color: #f3f2ee;
+    background-color: #101216;
+    color: #f4f6f9;
     font-family: "Inter", "Noto Sans", "Noto Sans CJK JP", sans-serif;
 }
 .accent-bar {
-    background-image: linear-gradient(90deg, #ff4f1f 0%, #ff7a3d 48%, rgba(255, 79, 31, 0.14) 100%);
+    background-image: linear-gradient(90deg, #ff4f1f 0%, #ff824f 45%, #37c77f 100%);
     min-height: 3px;
 }
-.header {
-    background-color: #131518;
-    border-bottom: 1px solid #272a30;
-    padding: 16px 24px;
+.sidebar {
+    background-color: #12151a;
+    border-right: 1px solid #22262e;
+    padding: 18px 14px 16px 14px;
+}
+.brand-box {
+    border-bottom: 1px solid #22262e;
+    padding-bottom: 14px;
+    margin-bottom: 12px;
 }
 .brand-title {
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 800;
-    letter-spacing: 2px;
-    color: #f3f2ee;
+    letter-spacing: 1.5px;
+    color: #f4f6f9;
 }
 .brand-sub {
-    font-size: 12px;
-    color: #939aa4;
+    font-size: 10.5px;
+    color: #828a99;
+}
+.nav-btn {
+    background-image: none;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 7px 10px;
+    color: #9aa3b2;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+.nav-btn:hover {
+    background-color: #1a1e25;
+    color: #ffffff;
+}
+.nav-btn-active {
+    background-color: rgba(255, 79, 31, 0.14);
+    border: 1px solid rgba(255, 79, 31, 0.32);
+    color: #ffffff;
+    font-weight: 700;
+}
+.nav-btn-ced {
+    color: #7de5ad;
+}
+.bridge-box {
+    background-color: rgba(55, 199, 127, 0.08);
+    border: 1px solid rgba(55, 199, 127, 0.28);
+    border-radius: 11px;
+    padding: 10px 12px;
+}
+.bridge-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #7de5ad;
+}
+.bridge-sub {
+    font-size: 10px;
+    color: #8da196;
+}
+.main-area {
+    background-color: #101216;
+    padding: 18px 22px 12px 22px;
+}
+.header {
+    padding: 0 0 12px 0;
 }
 .ver-pill {
-    background-color: #1a1d21;
-    border: 1px solid #2f343c;
+    background-color: #181b21;
+    border: 1px solid #2b303a;
     border-radius: 999px;
-    padding: 4px 12px;
+    padding: 4px 11px;
     font-size: 11px;
     font-family: monospace;
-    color: #c8cdd4;
+    color: #cbd5e1;
 }
 .acct-btn {
     background-image: none;
-    background-color: #1a1d21;
-    border: 1px solid #2f343c;
+    background-color: #181b21;
+    border: 1px solid #2b303a;
     border-radius: 999px;
-    padding: 4px 12px;
-    color: #f3f2ee;
-    font-size: 12px;
+    padding: 4px 11px;
+    color: #f4f6f9;
+    font-size: 11.5px;
     font-weight: 600;
 }
 .acct-btn:hover {
-    border-color: #ff4f1f;
+    border-color: #37c77f;
+}
+.hero {
+    background-image: linear-gradient(125deg, #1b1817 0%, #161920 55%, #112219 100%);
+    border: 1px solid #2c313b;
+    border-radius: 14px;
+    padding: 15px 18px;
+}
+.hero-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #f8fafc;
+}
+.hero-desc {
+    font-size: 11.5px;
+    color: #9aa4b4;
+}
+.hero-stat {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 10px;
+    color: #cbd5e1;
+}
+.btn-emerald {
+    background-image: none;
+    background-color: #269d60;
+    border: 1px solid #52d18c;
+    border-radius: 10px;
+    padding: 9px 16px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+.btn-emerald:hover {
+    background-color: #2fb872;
 }
 .card {
-    background-color: #15171a;
-    border: 1px solid #272a30;
-    border-radius: 11px;
-    padding: 15px;
+    background-color: #161920;
+    border: 1px solid #262a33;
+    border-radius: 13px;
+    padding: 14px;
 }
 .card:hover {
     border-color: #ff4f1f;
-    background-color: #191c21;
+    background-color: #1a1e26;
 }
 .card-highlight {
-    background-color: #171a1f;
-    border: 1px solid #99391f;
-    border-radius: 11px;
-    padding: 15px;
+    background-image: linear-gradient(155deg, #112319 0%, #141a17 100%);
+    border: 1px solid #2e7d52;
+    border-radius: 13px;
+    padding: 14px;
+}
+.card-update {
+    background-color: #1a1615;
+    border: 1px solid #ff6b40;
+    border-radius: 13px;
+    padding: 14px;
 }
 .card-title {
     font-size: 14px;
     font-weight: 700;
-    color: #f3f2ee;
+    color: #f8fafc;
 }
 .card-desc {
-    font-size: 12px;
-    color: #939aa4;
+    font-size: 11.5px;
+    color: #949dae;
 }
 .pill-ok {
-    background-color: rgba(46, 160, 67, 0.16);
-    border: 1px solid rgba(46, 160, 67, 0.55);
+    background-color: rgba(55, 199, 127, 0.15);
+    border: 1px solid rgba(55, 199, 127, 0.45);
     border-radius: 999px;
     padding: 2px 8px;
     font-size: 10px;
     font-weight: 700;
-    color: #7ee787;
+    color: #7de5ad;
 }
-.pill-muted {
-    background-color: #1b1e23;
-    border: 1px solid #2f343c;
+.pill-warn {
+    background-color: rgba(255, 79, 31, 0.18);
+    border: 1px solid rgba(255, 107, 64, 0.55);
     border-radius: 999px;
     padding: 2px 8px;
     font-size: 10px;
-    color: #939aa4;
+    font-weight: 700;
+    color: #ff9c7a;
+}
+.pill-muted {
+    background-color: #1b1f26;
+    border: 1px solid #2e333e;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #9aa3b2;
+}
+.btn-chip {
+    background-image: none;
+    background-color: rgba(55, 199, 127, 0.12);
+    border: 1px solid rgba(55, 199, 127, 0.30);
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #b7f2d2;
+}
+.btn-chip:hover {
+    background-color: rgba(55, 199, 127, 0.24);
 }
 .btn-primary {
     background-image: none;
     background-color: #ff4f1f;
     color: #ffffff;
-    border: 1px solid #ff4f1f;
-    border-radius: 7px;
+    border: 1px solid #ff6b40;
+    border-radius: 8px;
     padding: 6px 13px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
 }
 .btn-primary:hover {
@@ -397,12 +511,13 @@ def get_installed_flatpaks():
 
 class ShivaPortal(Gtk.Window):
     def __init__(self, lang=None):
-        super().__init__(title="ShivaOS 45.1 — Portal")
+        super().__init__(title="ShivaOS 45.2 — Portal")
         self.lang = lang if lang in STRINGS else detect_lang()
         self.t = STRINGS[self.lang]
         self.installed = get_installed_flatpaks()
+        self.acct_connected = self._load_account()
 
-        self.set_default_size(980, 580)
+        self.set_default_size(1120, 660)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_resizable(False)
 
@@ -428,24 +543,80 @@ class ShivaPortal(Gtk.Window):
         bar.get_style_context().add_class("accent-bar")
         root.pack_start(bar, False, False, 0)
 
-        # Header
-        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-        header.get_style_context().add_class("header")
+        shell = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        root.pack_start(shell, True, True, 0)
+
+        # Left sidebar
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        side.set_size_request(220, -1)
+        side.get_style_context().add_class("sidebar")
+
+        brand = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        brand.get_style_context().add_class("brand-box")
         if os.path.isfile(logo_path):
             try:
-                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(logo_path, 42, 42, True)
-                header.pack_start(Gtk.Image.new_from_pixbuf(pix), False, False, 0)
+                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(logo_path, 34, 34, True)
+                brand.pack_start(Gtk.Image.new_from_pixbuf(pix), False, False, 0)
             except Exception:
                 pass
-
-        title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        tl = Gtk.Label(label="SHIVAOS 45", xalign=0)
+        tbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+        tl = Gtk.Label(label="SHIVAOS 45.2", xalign=0)
         tl.get_style_context().add_class("brand-title")
-        sl = Gtk.Label(label=self.t["sub"], xalign=0)
+        sl = Gtk.Label(label="Gaming · Fedora bootc", xalign=0)
         sl.get_style_context().add_class("brand-sub")
-        title_box.pack_start(tl, False, False, 0)
-        title_box.pack_start(sl, False, False, 0)
-        header.pack_start(title_box, True, True, 0)
+        tbox.pack_start(tl, False, False, 0)
+        tbox.pack_start(sl, False, False, 0)
+        brand.pack_start(tbox, True, True, 0)
+        side.pack_start(brand, False, False, 0)
+
+        nav_items = [
+            ("Accueil", "nav-btn-active", lambda _w: None),
+            ("Gaming & Live", "", self.on_install_gaming),
+            ("Suite Cedelia  ·  BÊTA", "nav-btn-ced", self.on_cedelia_suite),
+            ("Système & Kernel", "", self.on_kernel),
+            ("Langue & Clavier", "", self.on_kde_region),
+            ("Annonces & Wiki", "", self.on_announcements),
+        ]
+        self.sys_nav_btn = None
+        for n_lbl, extra_cls, handler in nav_items:
+            nb = Gtk.Button(label=n_lbl)
+            nb.set_relief(Gtk.ReliefStyle.NONE)
+            nb.get_style_context().add_class("nav-btn")
+            if extra_cls:
+                nb.get_style_context().add_class(extra_cls)
+            for child in nb.get_children():
+                child.set_xalign(0.0)
+            nb.connect("clicked", handler)
+            if n_lbl == "Système & Kernel":
+                self.sys_nav_btn = nb
+            side.pack_start(nb, False, False, 0)
+
+        # Bridge status card in sidebar bottom
+        bridge_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        bridge_box.get_style_context().add_class("bridge-box")
+        bridge_on = self._is_bridge_active()
+        bt = Gtk.Label(label="● Cedelia Bridge actif" if bridge_on else "○ Cedelia Bridge prêt", xalign=0)
+        bt.get_style_context().add_class("bridge-title")
+        bs = Gtk.Label(label="Cloud chiffré AES-256-GCM\nPrêt dans Dolphin", xalign=0)
+        bs.set_line_wrap(True)
+        bs.get_style_context().add_class("bridge-sub")
+        bridge_box.pack_start(bt, False, False, 0)
+        bridge_box.pack_start(bs, False, False, 0)
+        side.pack_end(bridge_box, False, False, 0)
+
+        shell.pack_start(side, False, False, 0)
+
+        # Main right panel
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        main.get_style_context().add_class("main-area")
+        shell.pack_start(main, True, True, 0)
+
+        # Topbar
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        header.get_style_context().add_class("header")
+        welcome_lbl = Gtk.Label(label="Bienvenue sur ShivaOS 45.2", xalign=0)
+        welcome_lbl.get_style_context().add_class("card-desc")
+        header.pack_start(welcome_lbl, True, True, 0)
 
         lang_combo = Gtk.ComboBoxText()
         lang_combo.set_valign(Gtk.Align.CENTER)
@@ -456,7 +627,7 @@ class ShivaPortal(Gtk.Window):
         lang_combo.connect("changed", self.on_lang_changed)
         header.pack_end(lang_combo, False, False, 0)
 
-        kver = Gtk.Label(label=f"Kernel {platform.release()}")
+        kver = Gtk.Label(label=f"Kernel {platform.release().split('-')[0]}")
         kver.set_valign(Gtk.Align.CENTER)
         kver.get_style_context().add_class("ver-pill")
         header.pack_end(kver, False, False, 0)
@@ -465,50 +636,109 @@ class ShivaPortal(Gtk.Window):
         acct_btn.set_valign(Gtk.Align.CENTER)
         header.pack_end(acct_btn, False, False, 0)
         self.acct_btn = acct_btn
-        root.pack_start(header, False, False, 0)
+        main.pack_start(header, False, False, 0)
 
-        # 3x3 Grid
-        grid = Gtk.Grid(column_spacing=14, row_spacing=14)
+        # Hero banner
+        hero = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        hero.get_style_context().add_class("hero")
+        hl = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        ht = Gtk.Label(label="Un seul compte. Tout ton écosystème.", xalign=0)
+        ht.get_style_context().add_class("hero-title")
+        hd = Gtk.Label(
+            label="Connecte ton compte Cedelia une seule fois pour synchroniser ton avatar KDE, Mail, Cloud chiffré dans Dolphin, Agenda, Contacts et le forum ShivaOS.",
+            xalign=0,
+        )
+        hd.set_line_wrap(True)
+        hd.get_style_context().add_class("hero-desc")
+        stats = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        for st in ("Cedelia Browser 1.0.0 Stable", "8 apps natives KDE", "9 langues"):
+            sp = Gtk.Label(label=st)
+            sp.get_style_context().add_class("hero-stat")
+            stats.pack_start(sp, False, False, 0)
+        hl.pack_start(ht, False, False, 0)
+        hl.pack_start(hd, False, False, 0)
+        hl.pack_start(stats, False, False, 2)
+        hero.pack_start(hl, True, True, 0)
+
+        hero_btn = Gtk.Button(label="Gérer mon compte" if self.acct_connected else "Continuer avec Cedelia")
+        hero_btn.set_valign(Gtk.Align.CENTER)
+        hero_btn.get_style_context().add_class("btn-emerald")
+        hero_btn.connect("clicked", self.on_account_dialog)
+        hero.pack_end(hero_btn, False, False, 0)
+        main.pack_start(hero, False, False, 0)
+
+        # Bento 3x2 grid
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
         grid.set_column_homogeneous(True)
-        grid.set_margin_top(18)
-        grid.set_margin_bottom(18)
-        grid.set_margin_start(24)
-        grid.set_margin_end(24)
+        grid.set_row_homogeneous(True)
 
         gaming_ok = all(x in self.installed for x in GAMING_FLATPAKS)
         stream_ok = all(x in self.installed for x in STREAMING_FLATPAKS)
         ced_ok = os.path.isfile("/usr/bin/cedelia-browser") or os.path.isdir("/usr/lib64/cedelia-browser")
 
-        cards = [
-            (self.t["c1_t"], self.t["c1_d"], self.t["installed"] if gaming_ok else "Flathub", gaming_ok,
-             [(self.t["reinstall"] if gaming_ok else self.t["install"], "secondary" if gaming_ok else "primary", self.on_install_gaming)], False),
-            (self.t["c2_t"], self.t["c2_d"], self.t["installed"] if stream_ok else "Flathub", stream_ok,
-             [(self.t["reinstall"] if stream_ok else self.t["install"], "secondary" if stream_ok else "primary", self.on_install_streaming)], False),
-            (self.t["c3_t"], self.t["c3_d"], "Lutris", False,
-             [(self.t["launch"], "primary", self.on_battlenet)], False),
-            (self.t["c4_t"], self.t["c4_d"], "Kernel", False,
-             [(self.t["open"], "secondary", self.on_kernel)], False),
-            (self.t["c5_t"], self.t["c5_d"], "Opt-in", False,
-             [(self.t["enable"], "secondary", self.on_live_start), (self.t["stop"], "secondary", self.on_live_stop)], False),
-            (self.t["c6_t"], self.t["c6_d"], self.t["ced_ready"] if ced_ok else "Flathub", ced_ok,
-             [("Suite Cedelia", "primary", self.on_cedelia_suite), ("Firefox", "secondary", self.on_install_firefox), ("Brave", "secondary", self.on_install_brave)], True),
-            (self.t["c7_t"], self.t["c7_d"], "bootc", False,
-             [(self.t["update"], "primary", self.on_upgrade), (self.t["rollback"], "secondary", self.on_rollback)], False),
-            (self.t["c8_t"], self.t["c8_d"], self.lang.upper(), False,
-             [(self.t["keyboard"], "secondary", self.on_keyboard_dialog), (self.t["os_lang"], "secondary", self.on_kde_region)], False),
-            (self.t["c9_t"], self.t["c9_d"], "Forum", False,
-             [(self.t["news"], "secondary", self.on_announcements), (self.t["about"], "secondary", self.on_about)], False),
-        ]
+        def launch_ced_app(url):
+            if os.path.isfile("/usr/bin/cedelia-browser") or os.path.isdir("/usr/lib64/cedelia-browser"):
+                subprocess.Popen(["cedelia-browser", f"--app={url}", "--ozone-platform-hint=auto"])
+            else:
+                subprocess.Popen(["xdg-open", url])
 
-        for idx, (title, desc, badge, is_ok, buttons, hi) in enumerate(cards):
-            grid.attach(self.make_card(title, desc, badge, is_ok, buttons, hi), idx % 3, idx // 3, 1, 1)
+        c_gaming = self.make_card(
+            self.t["c1_t"], self.t["c1_d"],
+            self.t["installed"] if gaming_ok else "Flathub", gaming_ok,
+            [(self.t["reinstall"] if gaming_ok else self.t["install"], "secondary" if gaming_ok else "primary", self.on_install_gaming)],
+            False,
+        )
+        c_bnet = self.make_card(
+            self.t["c3_t"], "Installe automatiquement D3D Extras puis lance Blizzard dans Lutris.",
+            "D3D Extras auto", False,
+            [(self.t["launch"], "primary", self.on_battlenet)],
+            False,
+        )
+        ced_badge = "● Connecté · Bêta" if self.acct_connected else ("● Cedelia prêt · Bêta" if ced_ok else "BÊTA")
+        c_ced = self.make_card(
+            "Suite Cedelia  BÊTA",
+            "Apps natives, Mail/DAV auto (MDP d'application révocable) & Cloud dans Dolphin.",
+            ced_badge, ced_ok or self.acct_connected,
+            [
+                ("Mail", "chip", lambda _w: launch_ced_app("https://mail.cedelia.org/")),
+                ("Cloud", "chip", lambda _w: launch_ced_app("https://cloud.cedelia.org/")),
+                ("Pass", "chip", lambda _w: launch_ced_app("https://pass.cedelia.org/")),
+                ("Dolphin", "chip", lambda _w: subprocess.Popen(["dolphin", "dav://127.0.0.1:4242/"])),
+                ("Thunderbird auto", "secondary", self.on_cedelia_suite),
+            ],
+            True,
+        )
+        c_stream = self.make_card(
+            "Pack Streaming & Live", "OBS Studio, Vesktop, Moonlight, Chiaki-ng & statut live Twitch.",
+            self.t["installed"] if stream_ok else "Streaming", stream_ok,
+            [(self.t["reinstall"] if stream_ok else self.t["install"], "secondary" if stream_ok else "primary", self.on_install_streaming), ("Live", "secondary", self.on_live_start)],
+            False,
+        )
+        c_kernel = self.make_card(
+            self.t["c4_t"], self.t["c4_d"],
+            "Kernel", False,
+            [(self.t["open"], "secondary", self.on_kernel)],
+            False,
+        )
+        c_upd = self.make_card(
+            self.t["c7_t"], "Mises à jour atomiques avec logs en direct & retour arrière en 1 reboot.",
+            "● Vérification...", False,
+            [(self.t["update"], "primary", self.on_upgrade), (self.t["rollback"], "secondary", self.on_rollback)],
+            False,
+        )
+        self.upd_card = c_upd
+        self.upd_pill = getattr(c_upd, "_pill", None)
+        self.upd_btn = getattr(c_upd, "_first_btn", None)
 
-        root.pack_start(grid, True, True, 0)
+        for idx, card in enumerate((c_gaming, c_bnet, c_ced, c_stream, c_kernel, c_upd)):
+            grid.attach(card, idx % 3, idx // 3, 1, 1)
+
+        main.pack_start(grid, True, True, 0)
 
         # Footer
         footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         footer.get_style_context().add_class("footer")
-        self.status = Gtk.Label(label=self.t["ready"], xalign=0)
+        self.status = Gtk.Label(label="Prêt · Chiffrement local actif", xalign=0)
         self.status.get_style_context().add_class("status-label")
         footer.pack_start(self.status, True, True, 0)
 
@@ -529,7 +759,65 @@ class ShivaPortal(Gtk.Window):
             b.connect("clicked", lambda _w, u=url: subprocess.Popen(["xdg-open", u]))
             footer.pack_end(b, False, False, 0)
 
-        root.pack_end(footer, False, False, 0)
+        main.pack_end(footer, False, False, 0)
+
+        # Background check for bootc updates
+        threading.Thread(target=self._check_bootc_update, daemon=True).start()
+
+    def _load_account(self):
+        cfg_path = os.path.expanduser("~/.config/shivaos-account.json")
+        if os.path.isfile(cfg_path):
+            try:
+                with open(cfg_path, "r", encoding="utf-8") as f:
+                    d = json.load(f)
+                return bool(d.get("token"))
+            except Exception:
+                return False
+        return False
+
+    def _is_bridge_active(self):
+        try:
+            rc = subprocess.call(
+                ["systemctl", "--user", "is-active", "--quiet", "cedelia-bridge.service"],
+                stderr=subprocess.DEVNULL,
+            )
+            return rc == 0
+        except Exception:
+            return False
+
+    def _check_bootc_update(self):
+        try:
+            proc = subprocess.run(
+                ["bootc", "upgrade", "--check"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=20,
+            )
+            out = (proc.stdout or "").lower()
+            has_update = ("update available" in out) or ("queued for deployment" in out) or ("new digest" in out)
+            if "no changes" in out or "up to date" in out:
+                has_update = False
+        except Exception:
+            has_update = False
+
+        def apply_badge():
+            if not self.upd_pill:
+                return
+            ctx = self.upd_pill.get_style_context()
+            ctx.remove_class("pill-muted")
+            ctx.remove_class("pill-ok")
+            ctx.remove_class("pill-warn")
+            if has_update:
+                self.upd_pill.set_text("● Mise à jour dispo")
+                ctx.add_class("pill-warn")
+                self.upd_card.get_style_context().add_class("card-update")
+                if self.upd_btn:
+                    self.upd_btn.set_label("Installer & redémarrer")
+                if self.sys_nav_btn:
+                    self.sys_nav_btn.set_label("Système & Kernel  ●")
+            else:
+                self.upd_pill.set_text("● À jour")
+                ctx.add_class("pill-ok")
+
+        GLib.idle_add(apply_badge)
 
     def build_account_button(self):
         btn = Gtk.Button()
@@ -579,12 +867,23 @@ class ShivaPortal(Gtk.Window):
         box.pack_start(lbl_d, True, True, 0)
 
         btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        first_btn = None
         for text, style, handler in buttons:
             btn = Gtk.Button(label=text)
-            btn.get_style_context().add_class("btn-primary" if style == "primary" else "btn-secondary")
+            if style == "primary":
+                cls = "btn-primary"
+            elif style == "chip":
+                cls = "btn-chip"
+            else:
+                cls = "btn-secondary"
+            btn.get_style_context().add_class(cls)
             btn.connect("clicked", handler)
             btn_row.pack_start(btn, False, False, 0)
+            if first_btn is None:
+                first_btn = btn
         box.pack_end(btn_row, False, False, 0)
+        box._pill = pill
+        box._first_btn = first_btn
         return box
 
     def set_status(self, msg):

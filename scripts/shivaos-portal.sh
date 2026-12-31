@@ -28,6 +28,24 @@ window {
     color: #f4f6f9;
     font-family: "Inter", "Noto Sans", "Noto Sans CJK JP", sans-serif;
 }
+entry {
+    background-color: #171b22;
+    color: #f4f6f9;
+    border: 1px solid #2e3440;
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+entry:focus {
+    border-color: #ff4f1f;
+}
+combobox button {
+    background-image: none;
+    background-color: #171b22;
+    color: #f4f6f9;
+    border: 1px solid #2e3440;
+    border-radius: 8px;
+    padding: 5px 10px;
+}
 .accent-bar {
     background-image: linear-gradient(90deg, #ff4f1f 0%, #ff824f 45%, #37c77f 100%);
     min-height: 3px;
@@ -1764,13 +1782,22 @@ class FirstBootWizard(Gtk.Window):
         self._build_step2()
         self._build_step3()
         self.stack.set_visible_child_name("s1")
+        # Applique immédiatement la disposition sélectionnée au chargement (ex. fr AZERTY)
+        GLib.idle_add(self._apply_kbd_live, self.sel_kbd)
 
     def _apply_kbd_live(self, code):
         self.sel_kbd = code
         try:
-            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", code])
-            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "Use", "true"])
-            subprocess.Popen(["qdbus6", "org.kde.keyboard", "/Layouts", "setLayout", code])
+            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", code], check=False)
+            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "VariantList", ""], check=False)
+            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "Use", "true"], check=False)
+            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "DisplayNames", ""], check=False)
+            # Plasma 6 Wayland live reload signal (also fallback to setxkbmap on X11)
+            subprocess.Popen(["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"], stderr=subprocess.DEVNULL)
+            subprocess.Popen(["qdbus6", "org.kde.keyboard", "/Layouts", "switchToNextLayout"], stderr=subprocess.DEVNULL)
+            subprocess.Popen(["qdbus6", "org.kde.keyboard", "/Layouts", "setLayout", "0"], stderr=subprocess.DEVNULL)
+            if os.environ.get("XDG_SESSION_TYPE", "").lower() != "wayland":
+                subprocess.Popen(["setxkbmap", code], stderr=subprocess.DEVNULL)
         except Exception:
             pass
 

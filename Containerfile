@@ -280,7 +280,7 @@ RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xd
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-branded-v10"
+STAMP="${HOME}/.config/.shivaos-45-branded-v11"
 # Nettoie toujours l'ancien pin Bazzite Portal (yafti_gtk) dans la barre des tâches Plasma des utilisateurs existants
 APPLETS_RC="${HOME}/.config/plasma-org.kde.plasma.desktop-appletsrc"
 if [ -f "$APPLETS_RC" ] && grep -q 'yafti_gtk' "$APPLETS_RC"; then
@@ -336,6 +336,10 @@ if [ -d "$DESKTOP_DIR" ]; then
 fi
 # Remplace aussi l'icône du bouton Menu Démarrer (Kickoff) par le logo S ShivaOS et remplace les pins Bazzite Portal
 if command -v qdbus6 >/dev/null 2>&1; then
+  for _i in $(seq 1 15); do
+    qdbus6 org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
+    sleep 1
+  done
   qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
     const fixList = (v) => {
       const arr = Array.isArray(v) ? v : (typeof v === "string" ? v.split(",") : []);

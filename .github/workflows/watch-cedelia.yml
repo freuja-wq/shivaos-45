@@ -22,7 +22,7 @@ jobs:
       - name: Check latest cedelia-browser RPM and bump Containerfiles
         id: check
         env:
-          REPO_BASE: https://updates.cedelia.org/rpm/fedora/beta/x86_64
+          REPO_BASE: https://updates.cedelia.org/rpm/fedora/stable/x86_64
         run: |
           python3 - <<'PY'
           import gzip, os, re, urllib.request, xml.etree.ElementTree as ET

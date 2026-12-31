@@ -1,12 +1,23 @@
-# Configuration bootc-image-builder pour générer shivaos-45.iso (Anaconda graphique)
-# Langue, clavier et fuseau horaire (carte du monde) sont demandés directement par Anaconda.
+# Configuration bootc-image-builder pour générer shivaos-45.iso (Anaconda graphique OEM)
+# Anaconda ne demande que le disque / les partitions.
+# Langue, clavier en direct, nom d'utilisateur, mot de passe Linux et compte Cedelia
+# sont configurés proprement au 1er démarrage dans l'assistant ShivaOS 45.2.
 [customizations.installer.kickstart]
 contents = """
 graphical
 network --bootproto=dhcp --activate
+lang fr_FR.UTF-8
+keyboard --vckeymap=fr --xlayouts='fr'
+timezone Europe/Paris --utc
+rootpw --lock
+user --name=shiva --groups=wheel --plaintext --password=shiva
 %post --erroronfail
 if [ -d /boot/loader/entries ]; then
   sed -i -E 's/^title[[:space:]]+Bazzite/title ShivaOS 45/I' /boot/loader/entries/*.conf || true
 fi
+# Active l'autologin KDE uniquement pour le 1er démarrage vers l'assistant ShivaOS 45.2
+mkdir -p /etc/sddm.conf.d /etc/plasmalogin.conf.d
+printf '[Autologin]\nUser=shiva\nSession=plasma\n' > /etc/sddm.conf.d/shivaos-firstboot.conf
+printf '[Autologin]\nUser=shiva\nSession=plasma\n' > /etc/plasmalogin.conf.d/shivaos-firstboot.conf
 %end
 """

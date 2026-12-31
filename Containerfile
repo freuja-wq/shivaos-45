@@ -31,12 +31,11 @@ COPY configs/shivaos-plymouth.png /usr/share/pixmaps/shivaos-plymouth.png
 COPY configs/shivaos-wallpaper.jpg /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg
 COPY website/cedelia-logo.png /usr/share/pixmaps/cedelia-logo.png
 
-# --- Cedelia Browser 1.0.0-1.fc45 STABLE (navigateur par défaut ShivaOS 45.1) ---
+# --- Cedelia Browser STABLE (navigateur par défaut ShivaOS 45.2, suit la dernière version stable signée) ---
 RUN curl -fsSL https://updates.cedelia.org/rpm/cedelia-browser.repo \
       -o /etc/yum.repos.d/cedelia-browser.repo \
     && rpm --import https://updates.cedelia.org/keys/RPM-GPG-KEY-cedelia-browser.asc \
-    && dnf5 -y install --enablerepo=cedelia-browser-stable --refresh cedelia-browser-1.0.0-1.fc45 \
-    && rpm -q cedelia-browser | grep -qx 'cedelia-browser-1.0.0-1.fc45.x86_64' \
+    && dnf5 -y install --enablerepo=cedelia-browser-stable --refresh cedelia-browser \
     && echo "CEDELIA_RPM_VERIFIED=$(rpm -q cedelia-browser)" \
     && stat -c 'CHROME_SANDBOX=%a %U:%G %n' /usr/lib64/cedelia-browser/chrome-sandbox \
     && dnf5 clean all

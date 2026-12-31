@@ -31,15 +31,34 @@ COPY configs/shivaos-plymouth.png /usr/share/pixmaps/shivaos-plymouth.png
 COPY configs/shivaos-wallpaper.jpg /usr/share/wallpapers/ShivaOS/contents/images/1920x1080.jpg
 COPY website/cedelia-logo.png /usr/share/pixmaps/cedelia-logo.png
 
-# --- Cedelia Browser 1.0.0-0.2.beta2.fc45 (navigateur par défaut ShivaOS 45.1) ---
+# --- Cedelia Browser 1.0.0-1.fc45 STABLE (navigateur par défaut ShivaOS 45.1) ---
 RUN curl -fsSL https://updates.cedelia.org/rpm/cedelia-browser.repo \
       -o /etc/yum.repos.d/cedelia-browser.repo \
     && rpm --import https://updates.cedelia.org/keys/RPM-GPG-KEY-cedelia-browser.asc \
-    && dnf5 -y install --enablerepo=cedelia-browser-beta --refresh cedelia-browser-1.0.0-1.fc45 \
+    && dnf5 -y install --enablerepo=cedelia-browser-stable --refresh cedelia-browser-1.0.0-1.fc45 \
     && rpm -q cedelia-browser | grep -qx 'cedelia-browser-1.0.0-1.fc45.x86_64' \
     && echo "CEDELIA_RPM_VERIFIED=$(rpm -q cedelia-browser)" \
     && stat -c 'CHROME_SANDBOX=%a %U:%G %n' /usr/lib64/cedelia-browser/chrome-sandbox \
     && dnf5 clean all
+
+# Lanceurs natifs Suite Cedelia 1.0 (fenêtres dédiées --app + Wayland/KDE auto, sans --no-sandbox)
+RUN mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications \
+    && curl -fsSL https://account.cedelia.org/portal/static/logo.svg \
+         -o /usr/share/icons/hicolor/scalable/apps/cedelia-suite.svg || true \
+    && printf '%s\n' \
+      'cedelia-mail|Cedelia Mail|https://mail.cedelia.org/|Network;Email;' \
+      'cedelia-cloud|Cedelia Cloud|https://cloud.cedelia.org/|Network;FileTransfer;' \
+      'cedelia-pass|Cedelia Pass|https://pass.cedelia.org/|Utility;Security;' \
+      'cedelia-alias|Cedelia Alias|https://alias.cedelia.org/|Network;Email;' \
+      'cedelia-authenticator|Cedelia Authenticator|https://authenticator.cedelia.org/|Utility;Security;' \
+      'cedelia-calendar|Cedelia Calendar|https://calendar.cedelia.org/|Office;Calendar;' \
+      'cedelia-contacts|Cedelia Contacts|https://contacts.cedelia.org/|Office;ContactManagement;' \
+      'cedelia-maps|Cedelia Maps|https://maps.cedelia.org/|Network;Geography;' \
+      | while IFS='|' read -r id name url cats; do \
+          printf '[Desktop Entry]\nName=%s\nExec=cedelia-browser --app=%s --ozone-platform-hint=auto\nIcon=cedelia-suite\nType=Application\nTerminal=false\nCategories=%s\nStartupWMClass=%s\n' \
+            "$name" "$url" "$cats" "$id" > "/usr/share/applications/${id}.desktop"; \
+        done \
+    && gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
 # Navigateur par défaut système (XDG / KDE Plasma 6)
 RUN mkdir -p /etc/xdg \

@@ -880,7 +880,8 @@ class ShivaPortal(Gtk.Window):
         box.set_margin_end(18)
 
         if connected and connected.get("token"):
-            box.pack_start(Gtk.Label(label=f"@{connected.get('username', '?')} — synced with shivaos.com/forum/", xalign=0), False, False, 0)
+            prov = "account.cedelia.org" if connected.get("provider") == "cedelia" else "shivaos.com/forum/"
+            box.pack_start(Gtk.Label(label=f"@{connected.get('username', '?')} — synced with {prov}", xalign=0), False, False, 0)
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             btn_sync = Gtk.Button(label="Sync")
             btn_sync.get_style_context().add_class("btn-primary")
@@ -888,14 +889,23 @@ class ShivaPortal(Gtk.Window):
             btn_web.get_style_context().add_class("btn-secondary")
             btn_out = Gtk.Button(label="Logout")
             btn_out.get_style_context().add_class("btn-secondary")
-            btn_sync.connect("clicked", lambda _b: (subprocess.Popen(["/usr/bin/shivaos-account-sync"]), dlg.destroy()))
-            btn_web.connect("clicked", lambda _b: subprocess.Popen(["xdg-open", "https://shivaos.com/forum/profile.php"]))
+            profile_url = "https://account.cedelia.org/" if connected.get("provider") == "cedelia" else "https://shivaos.com/forum/profile.php"
+            btn_sync.connect("clicked", lambda _b: (self._sync_cedelia_avatar(connected) if connected.get("provider") == "cedelia" else subprocess.Popen(["/usr/bin/shivaos-account-sync"]), dlg.destroy()))
+            btn_web.connect("clicked", lambda _b: subprocess.Popen(["xdg-open", profile_url]))
             btn_out.connect("clicked", lambda _b: (os.path.isfile(cfg_path) and os.remove(cfg_path), dlg.destroy()))
             row.pack_start(btn_sync, False, False, 0)
             row.pack_start(btn_web, False, False, 0)
             row.pack_start(btn_out, False, False, 0)
             box.pack_start(row, False, False, 4)
         else:
+            btn_ced = Gtk.Button(label="Continuer avec Cedelia (SSO unique)")
+            btn_ced.get_style_context().add_class("btn-primary")
+            box.pack_start(btn_ced, False, False, 2)
+
+            sep_lbl = Gtk.Label(label="— ou compte local shivaos.com/forum —", xalign=0.5)
+            sep_lbl.get_style_context().add_class("card-desc")
+            box.pack_start(sep_lbl, False, False, 2)
+
             e_user = Gtk.Entry()
             e_user.set_placeholder_text("Username / email")
             e_pass = Gtk.Entry()
@@ -907,9 +917,14 @@ class ShivaPortal(Gtk.Window):
             box.pack_start(msg_lbl, False, False, 0)
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             btn_login = Gtk.Button(label="Login")
-            btn_login.get_style_context().add_class("btn-primary")
+            btn_login.get_style_context().add_class("btn-secondary")
             btn_reg = Gtk.Button(label="Register")
             btn_reg.get_style_context().add_class("btn-secondary")
+
+            def do_cedelia_sso(_b):
+                btn_ced.set_sensitive(False)
+                msg_lbl.set_text("Ouverture de account.cedelia.org...")
+                threading.Thread(target=self._cedelia_oauth_worker, args=(cfg_path, msg_lbl, btn_ced, dlg), daemon=True).start()
 
             def do_login(_b):
                 payload = json.dumps({
@@ -938,8 +953,9 @@ class ShivaPortal(Gtk.Window):
                 except Exception:
                     msg_lbl.set_text("Invalid credentials or offline.")
 
+            btn_ced.connect("clicked", do_cedelia_sso)
             btn_login.connect("clicked", do_login)
-            btn_reg.connect("clicked", lambda _b: subprocess.Popen(["xdg-open", "https://shivaos.com/forum/auth.php?action=register"]))
+            btn_reg.connect("clicked", lambda _b: subprocess.Popen(["xdg-open", "https://account.cedelia.org/"]))
             row.pack_start(btn_login, False, False, 0)
             row.pack_start(btn_reg, False, False, 0)
             box.pack_start(row, False, False, 4)
@@ -947,6 +963,127 @@ class ShivaPortal(Gtk.Window):
         dlg.show_all()
         dlg.run()
         dlg.destroy()
+
+    def _sync_cedelia_avatar(self, acct):
+        pic = (acct or {}).get("picture", "")
+        if not pic.startswith("https://account.cedelia.org/v1/avatars/"):
+            return
+        try:
+            req = urllib.request.Request(pic, headers={"User-Agent": "ShivaOS-Portal/45.1", "Accept": "image/png,image/*"})
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                raw = resp.read()
+            if raw and len(raw) <= 10 * 1024 * 1024:
+                face = os.path.expanduser("~/.face")
+                with open(face, "wb") as f:
+                    f.write(raw)
+                os.chmod(face, 0o644)
+        except Exception:
+            pass
+
+    def _cedelia_oauth_worker(self, cfg_path, msg_lbl, btn_ced, dlg):
+        import base64, hashlib, http.server, secrets, urllib.parse
+        state = secrets.token_urlsafe(24)
+        verifier = secrets.token_urlsafe(48)
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest()).rstrip(b"=").decode("ascii")
+        result = {"code": None, "state": None, "error": None}
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+            def do_GET(self):
+                parsed = urllib.parse.urlparse(self.path)
+                if parsed.path != "/callback":
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                q = urllib.parse.parse_qs(parsed.query)
+                result["code"] = (q.get("code") or [None])[0]
+                result["state"] = (q.get("state") or [None])[0]
+                result["error"] = (q.get("error") or [None])[0]
+                body = (
+                    b"<!doctype html><meta charset='utf-8'>"
+                    b"<body style='background:#0f1012;color:#f3f4f6;font-family:sans-serif;text-align:center;padding:60px'>"
+                    b"<h2 style='color:#52d18c'>Connecte a ShivaOS Portal !</h2>"
+                    b"<p>Tu peux fermer cet onglet.</p></body>"
+                )
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(body)
+
+        try:
+            srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+            srv.timeout = 180
+            port = srv.server_address[1]
+            redirect_uri = f"http://127.0.0.1:{port}/callback"
+            params = urllib.parse.urlencode({
+                "response_type": "code",
+                "client_id": "shivaos-portal",
+                "redirect_uri": redirect_uri,
+                "scope": "openid profile email",
+                "state": state,
+                "code_challenge": challenge,
+                "code_challenge_method": "S256",
+            })
+            auth_url = f"https://account.cedelia.org/v1/oauth/authorize?{params}"
+            if os.path.isfile("/usr/bin/cedelia-browser"):
+                subprocess.Popen(["cedelia-browser", auth_url])
+            else:
+                subprocess.Popen(["xdg-open", auth_url])
+
+            srv.handle_request()
+            srv.server_close()
+
+            if result["error"] or not result["code"] or result["state"] != state:
+                GLib.idle_add(msg_lbl.set_text, "Connexion Cedelia annulee ou invalide.")
+                GLib.idle_add(btn_ced.set_sensitive, True)
+                return
+
+            tok_data = urllib.parse.urlencode({
+                "grant_type": "authorization_code",
+                "client_id": "shivaos-portal",
+                "redirect_uri": redirect_uri,
+                "code": result["code"],
+                "code_verifier": verifier,
+            }).encode("utf-8")
+            tok_req = urllib.request.Request(
+                "https://account.cedelia.org/v1/auth/token",
+                data=tok_data,
+                headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": "ShivaOS-Portal/45.1"},
+                method="POST",
+            )
+            with urllib.request.urlopen(tok_req, timeout=15) as r:
+                tok_json = json.loads(r.read().decode("utf-8"))
+            access_token = tok_json.get("access_token", "")
+            if not access_token:
+                raise RuntimeError("No access token")
+
+            ui_req = urllib.request.Request(
+                "https://account.cedelia.org/v1/oauth/userinfo",
+                headers={"Authorization": f"Bearer {access_token}", "User-Agent": "ShivaOS-Portal/45.1"},
+            )
+            with urllib.request.urlopen(ui_req, timeout=15) as r:
+                ui = json.loads(r.read().decode("utf-8"))
+
+            username = ui.get("preferred_username") or ui.get("name") or (ui.get("email", "").split("@")[0]) or "user"
+            acct = {
+                "provider": "cedelia",
+                "sub": ui.get("sub", ""),
+                "username": username,
+                "email": ui.get("email", ""),
+                "picture": ui.get("picture") or "",
+                "token": access_token,
+            }
+            os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                json.dump(acct, f, indent=2)
+            os.chmod(cfg_path, 0o600)
+            self._sync_cedelia_avatar(acct)
+            GLib.idle_add(dlg.destroy)
+            GLib.idle_add(self.set_status, f"Connecte: @{username} (Cedelia SSO)")
+        except Exception as exc:
+            GLib.idle_add(msg_lbl.set_text, f"Erreur SSO: {exc}")
+            GLib.idle_add(btn_ced.set_sensitive, True)
 
     def on_keyboard_dialog(self, _w):
         dlg = Gtk.Dialog(title=self.t["keyboard"], transient_for=self, flags=0)

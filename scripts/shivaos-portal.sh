@@ -1645,8 +1645,8 @@ class ShivaPortal(Gtk.Window):
         btn_adv = Gtk.Button(label="KDE Settings")
         btn_adv.get_style_context().add_class("btn-secondary")
         btn_apply.connect("clicked", lambda _b: (
+            self._apply_kbd_live(combo.get_active_id() or "fr"),
             subprocess.Popen(["pkexec", "localectl", "set-x11-keymap", combo.get_active_id() or "fr"]),
-            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", combo.get_active_id() or "fr"]),
             dlg.destroy(),
         ))
         btn_adv.connect("clicked", lambda _b: (subprocess.Popen(["systemsettings", "kcm_keyboard"]), dlg.destroy()))
@@ -1821,9 +1821,11 @@ class FirstBootWizard(Gtk.Window):
                     ["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", k, v],
                     check=False,
                 )
+            # Plasma 6 Wayland live reload via dbus-send / busctl (no qdbus6 needed on Fedora 45)
             subprocess.run(["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"], check=False, stderr=subprocess.DEVNULL)
-            subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], check=False, stderr=subprocess.DEVNULL)
-            subprocess.run(["qdbus6", "org.kde.keyboard", "/Layouts", "setLayout", "0"], check=False, stderr=subprocess.DEVNULL)
+            subprocess.run(["busctl", "--user", "emit", "/Layouts", "org.kde.keyboard", "reloadConfig"], check=False, stderr=subprocess.DEVNULL)
+            subprocess.run(["busctl", "--user", "call", "org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure"], check=False, stderr=subprocess.DEVNULL)
+            subprocess.run(["busctl", "--user", "call", "org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts", "setLayout", "u", "0"], check=False, stderr=subprocess.DEVNULL)
             if os.environ.get("XDG_SESSION_TYPE", "").lower() != "wayland":
                 subprocess.Popen(["setxkbmap", code], stderr=subprocess.DEVNULL)
         except Exception:

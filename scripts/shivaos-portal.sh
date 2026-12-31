@@ -1809,14 +1809,21 @@ class FirstBootWizard(Gtk.Window):
     def _apply_kbd_live(self, code):
         self.sel_kbd = code
         try:
-            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", code], check=False)
-            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "VariantList", ""], check=False)
-            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "Use", "true"], check=False)
-            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "DisplayNames", ""], check=False)
-            # Plasma 6 Wayland live reload signal (also fallback to setxkbmap on X11)
-            subprocess.Popen(["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"], stderr=subprocess.DEVNULL)
-            subprocess.Popen(["qdbus6", "org.kde.keyboard", "/Layouts", "switchToNextLayout"], stderr=subprocess.DEVNULL)
-            subprocess.Popen(["qdbus6", "org.kde.keyboard", "/Layouts", "setLayout", "0"], stderr=subprocess.DEVNULL)
+            for k, v in (
+                ("LayoutList", code),
+                ("VariantList", ""),
+                ("DisplayNames", ""),
+                ("Use", "true"),
+                ("ResetOldOptions", "true"),
+                ("SwitchMode", "Global"),
+            ):
+                subprocess.run(
+                    ["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", k, v],
+                    check=False,
+                )
+            subprocess.run(["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"], check=False, stderr=subprocess.DEVNULL)
+            subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], check=False, stderr=subprocess.DEVNULL)
+            subprocess.run(["qdbus6", "org.kde.keyboard", "/Layouts", "setLayout", "0"], check=False, stderr=subprocess.DEVNULL)
             if os.environ.get("XDG_SESSION_TYPE", "").lower() != "wayland":
                 subprocess.Popen(["setxkbmap", code], stderr=subprocess.DEVNULL)
         except Exception:

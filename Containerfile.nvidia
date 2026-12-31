@@ -128,12 +128,13 @@ Type=Application
 Categories=Game;
 EOF
 
+COPY configs/shivaos-discord.svg /usr/share/icons/hicolor/scalable/apps/shivaos-discord.svg
 RUN cat > /usr/share/applications/shivaos-discord.desktop <<'EOF'
 [Desktop Entry]
 Name=ShivaOS Discord
 Comment=Rejoindre la communauté Discord ShivaOS
 Exec=xdg-open https://discord.gg/GcjZeYh77C
-Icon=shivaos-portal
+Icon=shivaos-discord
 Terminal=false
 Type=Application
 Categories=Network;
@@ -279,7 +280,7 @@ RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xd
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'
 #!/usr/bin/env bash
-STAMP="${HOME}/.config/.shivaos-45-branded-v9"
+STAMP="${HOME}/.config/.shivaos-45-branded-v10"
 # Nettoie toujours l'ancien pin Bazzite Portal (yafti_gtk) dans la barre des tâches Plasma des utilisateurs existants
 APPLETS_RC="${HOME}/.config/plasma-org.kde.plasma.desktop-appletsrc"
 if [ -f "$APPLETS_RC" ] && grep -q 'yafti_gtk' "$APPLETS_RC"; then

@@ -804,6 +804,28 @@ class ShivaPortal(Gtk.Window):
         mail_info.get_style_context().add_class("card-desc")
         box.pack_start(mail_info, False, False, 6)
 
+        # Affiche des boutons de copie rapide si les jetons auto-provisionnes existent
+        dav_cfg = os.path.expanduser("~/.config/shivaos-cedelia-dav.json")
+        if os.path.isfile(dav_cfg):
+            try:
+                with open(dav_cfg, "r", encoding="utf-8") as f:
+                    dc = json.load(f)
+                crow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+                clip = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+                if dc.get("mail_app_password"):
+                    b_mp = Gtk.Button(label="Copier MDP Mail")
+                    b_mp.get_style_context().add_class("btn-secondary")
+                    b_mp.connect("clicked", lambda _b, v=dc["mail_app_password"]: (clip.set_text(v, -1), self.set_status("MDP Mail copie !")))
+                    crow.pack_start(b_mp, False, False, 0)
+                if dc.get("dav_token"):
+                    b_dt = Gtk.Button(label="Copier jeton DAV")
+                    b_dt.get_style_context().add_class("btn-secondary")
+                    b_dt.connect("clicked", lambda _b, v=dc["dav_token"]: (clip.set_text(v, -1), self.set_status("Jeton DAV copie !")))
+                    crow.pack_start(b_dt, False, False, 0)
+                box.pack_start(crow, False, False, 2)
+            except Exception:
+                pass
+
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         btn_tb = Gtk.Button(label="Thunderbird (Flatpak)")
         btn_tb.get_style_context().add_class("btn-primary")
@@ -828,8 +850,27 @@ class ShivaPortal(Gtk.Window):
         dlg.destroy()
 
     def on_battlenet(self, _w):
-        subprocess.Popen(["lutris", "lutris:install/battlenet"])
-        self.set_status("Battle.net -> Lutris")
+        d3d_dir = os.path.expanduser("~/.local/share/lutris/runtime/d3d_extras")
+        if os.path.isdir(d3d_dir) and os.listdir(d3d_dir):
+            subprocess.Popen(["lutris", "lutris:install/battlenet"])
+            self.set_status("Battle.net -> Lutris")
+            return
+        cmd = [
+            "bash", "-c",
+            "echo 'Verification du runtime Lutris D3D Extras...' && "
+            "python3 -c 'import json, os, tarfile, urllib.request, io; "
+            "meta=json.loads(urllib.request.urlopen(\"https://lutris.net/api/runtimes/d3d_extras\", timeout=20).read()); "
+            "url=meta.get(\"url\",\"\"); "
+            "dst=os.path.expanduser(\"~/.local/share/lutris/runtime/d3d_extras\"); "
+            "os.makedirs(dst, exist_ok=True); "
+            "assert url, \"URL D3D Extras introuvable\"; "
+            "print(\"Telechargement:\", url); "
+            "data=urllib.request.urlopen(url, timeout=120).read(); "
+            "tf=tarfile.open(fileobj=io.BytesIO(data), mode=\"r:*\"); "
+            "tf.extractall(dst); print(\"D3D Extras installe dans\", dst)' && "
+            "nohup lutris lutris:install/battlenet >/dev/null 2>&1 &",
+        ]
+        self.run_bg("Battle.net (D3D Extras)", cmd, "D3D Extras pret — Battle.net lance !", "Ouvre Lutris > Preferences > Mises a jour > D3D Extras")
 
     def on_kernel(self, _w):
         subprocess.Popen(["/usr/bin/shivaos-kernel-gui"])

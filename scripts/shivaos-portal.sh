@@ -1112,8 +1112,8 @@ class ShivaPortal(Gtk.Window):
             )
             with urllib.request.urlopen(req, timeout=10) as r:
                 d = json.loads(r.read().decode("utf-8"))
-            if d.get("password") or d.get("app_password"):
-                res["mail_app_password"] = d.get("password") or d.get("app_password")
+            if d.get("secret") or d.get("password") or d.get("app_password"):
+                res["mail_app_password"] = d.get("secret") or d.get("password") or d.get("app_password")
                 res["mail_app_password_id"] = d.get("app_password_id", "")
         except Exception:
             pass

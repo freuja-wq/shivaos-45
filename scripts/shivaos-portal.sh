@@ -685,7 +685,11 @@ class ShivaPortal(Gtk.Window):
         c_gaming = self.make_card(
             self.t["c1_t"], self.t["c1_d"],
             self.t["installed"] if gaming_ok else "Flathub", gaming_ok,
-            [(self.t["reinstall"] if gaming_ok else self.t["install"], "secondary" if gaming_ok else "primary", self.on_install_gaming)],
+            [
+                (self.t["reinstall"] if gaming_ok else self.t["install"], "secondary" if gaming_ok else "primary", self.on_install_gaming),
+                ("Mode Jeu", "secondary", self.on_toggle_gamemode),
+                ("Manettes", "secondary", self.on_controllers),
+            ],
             False,
         )
         c_bnet = self.make_card(
@@ -704,6 +708,7 @@ class ShivaPortal(Gtk.Window):
                 ("Cloud", "chip", lambda _w: launch_ced_app("https://cloud.cedelia.org/")),
                 ("Pass", "chip", lambda _w: launch_ced_app("https://pass.cedelia.org/")),
                 ("Dolphin", "chip", lambda _w: subprocess.Popen(["dolphin", "dav://127.0.0.1:4242/"])),
+                ("Saves", "chip", self.on_cloud_saves),
                 ("Thunderbird auto", "secondary", self.on_cedelia_suite),
             ],
             True,
@@ -717,7 +722,10 @@ class ShivaPortal(Gtk.Window):
         c_kernel = self.make_card(
             self.t["c4_t"], self.t["c4_d"],
             "Kernel", False,
-            [(self.t["open"], "secondary", self.on_kernel)],
+            [
+                (self.t["open"], "secondary", self.on_kernel),
+                ("Diagnostic GPU", "secondary", self.on_gpu_diagnostic),
+            ],
             False,
         )
         c_upd = self.make_card(
@@ -813,11 +821,105 @@ class ShivaPortal(Gtk.Window):
                     self.upd_btn.set_label("Installer & redémarrer")
                 if self.sys_nav_btn:
                     self.sys_nav_btn.set_label("Système & Kernel  ●")
+                self.set_status("Nouvelle image ShivaOS prête — redémarre quand tu as fini ta partie !")
             else:
                 self.upd_pill.set_text("● À jour")
                 ctx.add_class("pill-ok")
 
         GLib.idle_add(apply_badge)
+
+    def on_toggle_gamemode(self, _w):
+        state_file = os.path.expanduser("~/.config/.shivaos-gamemode-on")
+        turning_on = not os.path.isfile(state_file)
+        profile = "performance" if turning_on else "balanced"
+        try:
+            subprocess.Popen(["powerprofilesctl", "set", profile], stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
+        try:
+            os.makedirs(os.path.dirname(state_file), exist_ok=True)
+            if turning_on:
+                open(state_file, "w").close()
+                self.set_status("Mode Jeu ACTIVE (profil CPU Performance)")
+            else:
+                os.remove(state_file)
+                self.set_status("Mode Jeu desactive (profil CPU Equilibre)")
+        except Exception:
+            pass
+        self.show_info(
+            "Mode Jeu / Performance",
+            f"Profil d'alimentation bascule sur : {profile.upper()}\n"
+            + ("Astuce : GameMode et MangoHud sont prets pour tes jeux Steam/Lutris." if turning_on else "Retour au mode equilibre pour le bureau."),
+        )
+
+    def on_controllers(self, _w):
+        checks = []
+        for pkg in ("steam-devices", "game-devices-udev", "kmod-xone", "bluez"):
+            rc = subprocess.call(["rpm", "-q", pkg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            checks.append(f"• {pkg} : {'OK' if rc == 0 else 'non installe'}")
+        try:
+            subprocess.Popen(["systemsettings", "kcm_joystick"], stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
+        self.show_info(
+            "Manettes & Peripheriques",
+            "Verification des pilotes manettes (Xbox, DualSense, Switch Pro) :\n\n" + "\n".join(checks) + "\n\nParametres KDE ouverts.",
+        )
+
+    def on_gpu_diagnostic(self, _w):
+        def worker():
+            lines = [f"• Kernel : {platform.release()}"]
+            # GPU
+            try:
+                out = subprocess.check_output(["bash", "-c", "lspci | grep -iE 'vga|3d|display' | head -n 3"], text=True, timeout=5).strip()
+                lines.append(f"• GPU : {out or 'non detecte'}")
+            except Exception:
+                lines.append("• GPU : indisponible")
+            # Vulkan ICD
+            try:
+                icds = sorted(os.listdir("/usr/share/vulkan/icd.d")) if os.path.isdir("/usr/share/vulkan/icd.d") else []
+                lines.append(f"• Vulkan ICD : {', '.join(icds[:3]) if icds else 'aucun'}")
+            except Exception:
+                lines.append("• Vulkan ICD : erreur")
+            # Secure Boot
+            try:
+                sb = subprocess.check_output(["mokutil", "--sb-state"], stderr=subprocess.DEVNULL, text=True, timeout=4).strip()
+                lines.append(f"• Secure Boot : {sb}")
+            except Exception:
+                lines.append("• Secure Boot : inconnu")
+            # Free space
+            try:
+                st = os.statvfs(os.path.expanduser("~"))
+                free_gb = (st.f_bavail * st.f_frsize) / (1024 ** 3)
+                lines.append(f"• Espace libre (/home) : {free_gb:.1f} Go")
+            except Exception:
+                pass
+            # Bridge
+            bridge = "Actif" if self._is_bridge_active() else "Arrete (pret)"
+            lines.append(f"• Cedelia Bridge : {bridge}")
+            GLib.idle_add(self.show_info, "Diagnostic GPU & Proton — ShivaOS 45.2", "\n".join(lines))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def on_cloud_saves(self, _w):
+        cmd = [
+            "bash", "-c",
+            "DST=\"$HOME/Cedelia-Saves\"; mkdir -p \"$DST\"; "
+            "TS=$(date +%Y%m%d-%H%M); "
+            "FOUND=0; "
+            "for SRC in \"$HOME/.config/retroarch/saves\" \"$HOME/.local/share/PrismLauncher/instances\" \"$HOME/Games\"; do "
+            "  if [ -d \"$SRC\" ]; then "
+            "    NAME=$(basename \"$SRC\"); "
+            "    echo \"Sauvegarde de $SRC...\"; "
+            "    tar -czf \"$DST/${NAME}-${TS}.tar.gz\" -C \"$(dirname \"$SRC\")\" \"$NAME\" 2>/dev/null || true; "
+            "    FOUND=1; "
+            "  fi; "
+            "done; "
+            "if [ \"$FOUND\" = \"0\" ]; then echo \"Aucun dossier de sauvegarde detecte pour l'instant.\"; fi; "
+            "ls -lh \"$DST\"; "
+            "nohup dolphin \"$DST\" >/dev/null 2>&1 &",
+        ]
+        self.run_bg("ShivaOS Cloud Save", cmd, "Sauvegardes pretes dans ~/Cedelia-Saves !", "Erreur sauvegarde")
 
     def build_account_button(self):
         btn = Gtk.Button()

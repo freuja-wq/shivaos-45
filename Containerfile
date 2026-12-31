@@ -275,6 +275,11 @@ RUN for d in /usr/share/plasma/look-and-feel/com.valve.vapor.desktop /usr/share/
     done
 RUN printf '[KSplash]\nEngine=KSplashQML\nTheme=org.shivaos.desktop\n' > /etc/xdg/ksplashrc
 
+# Pré-charge les 9 dispositions clavier dans kxkbrc pour bascule INSTANTANÉE en direct dans le Wizard Plasma 6 Wayland
+RUN mkdir -p /etc/skel/.config \
+    && printf '[Layout]\nLayoutList=fr,be,ch,us,gb,de,es,it,nl\nVariantList=,,,,,,,,\nDisplayNames=,,,,,,,,\nUse=true\nResetOldOptions=true\nSwitchMode=Global\n' \
+       > /etc/skel/.config/kxkbrc
+
 # Auto-application au 1er login (pour NOUVEAUX ET EXISTANTS utilisateurs via /etc/xdg/autostart)
 RUN mkdir -p /etc/xdg/autostart
 RUN cat > /usr/bin/shivaos-firstboot-kde <<'EOF'

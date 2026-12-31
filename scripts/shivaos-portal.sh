@@ -1808,24 +1808,32 @@ class FirstBootWizard(Gtk.Window):
 
     def _apply_kbd_live(self, code):
         self.sel_kbd = code
+        layouts = ["fr", "be", "ch", "us", "gb", "de", "es", "it", "nl"]
         try:
-            for k, v in (
-                ("LayoutList", code),
-                ("VariantList", ""),
-                ("DisplayNames", ""),
-                ("Use", "true"),
-                ("ResetOldOptions", "true"),
-                ("SwitchMode", "Global"),
-            ):
+            # 1. Inspect currently loaded Plasma 6 Wayland layouts (instant live switch via setLayout u <idx>)
+            out = subprocess.check_output(
+                ["busctl", "--user", "call", "org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts", "getLayoutsList"],
+                text=True, timeout=4, stderr=subprocess.DEVNULL,
+            )
+            import re
+            loaded = re.findall(r'"([a-z]{2,3})"\s+"[^"]*"\s+"[^"]*"', out)
+            if code in loaded:
+                idx = loaded.index(code)
                 subprocess.run(
-                    ["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", k, v],
-                    check=False,
+                    ["busctl", "--user", "call", "org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts", "setLayout", "u", str(idx)],
+                    check=False, stderr=subprocess.DEVNULL,
                 )
-            # Plasma 6 Wayland live reload via dbus-send / busctl (no qdbus6 needed on Fedora 45)
-            subprocess.run(["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"], check=False, stderr=subprocess.DEVNULL)
-            subprocess.run(["busctl", "--user", "emit", "/Layouts", "org.kde.keyboard", "reloadConfig"], check=False, stderr=subprocess.DEVNULL)
-            subprocess.run(["busctl", "--user", "call", "org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure"], check=False, stderr=subprocess.DEVNULL)
-            subprocess.run(["busctl", "--user", "call", "org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts", "setLayout", "u", "0"], check=False, stderr=subprocess.DEVNULL)
+            else:
+                # Write full list so KWin has all 9 layouts on reload/next boot, and try dbus reload signal
+                subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", ",".join(layouts)], check=False)
+                subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "Use", "true"], check=False)
+                subprocess.run(["busctl", "--user", "emit", "/Layouts", "org.kde.keyboard", "reloadConfig"], check=False, stderr=subprocess.DEVNULL)
+                idx = layouts.index(code) if code in layouts else 0
+                subprocess.run(
+                    ["busctl", "--user", "call", "org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts", "setLayout", "u", str(idx)],
+                    check=False, stderr=subprocess.DEVNULL,
+                )
+            # Always keep kxkbrc updated with single preferred layout only after user finishes Step 3
             if os.environ.get("XDG_SESSION_TYPE", "").lower() != "wayland":
                 subprocess.Popen(["setxkbmap", code], stderr=subprocess.DEVNULL)
         except Exception:

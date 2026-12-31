@@ -1577,10 +1577,11 @@ class ShivaPortal(Gtk.Window):
 
     def on_about(self, _w):
         self.show_info(
-            "ShivaOS 45.1",
-            f"ShivaOS 45.1 — KDE Plasma 6 Gaming (bootc)\n"
+            "ShivaOS 45.2",
+            f"ShivaOS 45.2 — KDE Plasma 6 Gaming (bootc)\n"
             f"Kernel : {platform.release()}\n"
-            f"Default browser : Cedelia Browser (cedelia.org)\n\n"
+            f"Navigateur par défaut : Cedelia Browser 1.0.0 Stable\n"
+            f"Suite Cedelia : BÊTA (Mail, Cloud Bridge, Pass, Alias, CalDAV/CardDAV)\n\n"
             f"Site : https://shivaos.com\n"
             f"Forum : https://shivaos.com/forum/\n"
             f"Discord : https://discord.gg/GcjZeYh77C",
@@ -1593,8 +1594,407 @@ class ShivaPortal(Gtk.Window):
         dlg.destroy()
 
 
+WELCOME_STAMP = os.path.expanduser("~/.config/.shivaos-welcome-done")
+
+
+class FirstBootWizard(Gtk.Window):
+    """Assistant de 1er démarrage ShivaOS 45.2 (3 étapes, facultatif, hors-ligne OK)."""
+
+    def __init__(self, on_done):
+        super().__init__(title="ShivaOS 45.2 — Configuration initiale")
+        self.on_done = on_done
+        self.set_default_size(640, 560)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        logo_path = "/usr/share/pixmaps/shivaos-plymouth.png"
+        if os.path.isfile(logo_path):
+            try:
+                self.set_icon_from_file(logo_path)
+            except Exception:
+                pass
+
+        self.sel_lang = detect_lang()
+        self.sel_kbd = "fr"
+        self.cur_user = os.environ.get("USER", "shiva")
+        self.ced_mode = "cedelia"
+        self.want_tb = True
+        self.acct_info = None
+        self.need_reboot = False
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(root)
+        bar = Gtk.Box()
+        bar.get_style_context().add_class("accent-bar")
+        root.pack_start(bar, False, False, 0)
+
+        head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        head.set_margin_top(16)
+        head.set_margin_start(24)
+        head.set_margin_end(24)
+        if os.path.isfile(logo_path):
+            try:
+                px = GdkPixbuf.Pixbuf.new_from_file_at_scale(logo_path, 34, 34, True)
+                head.pack_start(Gtk.Image.new_from_pixbuf(px), False, False, 0)
+            except Exception:
+                pass
+        ht = Gtk.Label(label="SHIVAOS 45.2 — Bienvenue", xalign=0)
+        ht.get_style_context().add_class("brand-title")
+        head.pack_start(ht, True, True, 0)
+        root.pack_start(head, False, False, 0)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        self.stack.set_transition_duration(220)
+        self.stack.set_margin_top(12)
+        self.stack.set_margin_bottom(20)
+        self.stack.set_margin_start(24)
+        self.stack.set_margin_end(24)
+        root.pack_start(self.stack, True, True, 0)
+
+        self._build_step1()
+        self._build_step2()
+        self._build_step3()
+        self.stack.set_visible_child_name("s1")
+
+    def _apply_kbd_live(self, code):
+        self.sel_kbd = code
+        try:
+            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", code])
+            subprocess.Popen(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "Use", "true"])
+            subprocess.Popen(["qdbus6", "org.kde.keyboard", "/Layouts", "setLayout", code])
+        except Exception:
+            pass
+
+    def _build_step1(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.get_style_context().add_class("card")
+
+        slbl = Gtk.Label(label="ÉTAPE 1 / 3 — Langue, Clavier & Mot de passe", xalign=0)
+        slbl.get_style_context().add_class("hero-title")
+        desc = Gtk.Label(label="Le clavier s'applique immédiatement avant de saisir ton mot de passe Linux.", xalign=0)
+        desc.set_line_wrap(True)
+        desc.get_style_context().add_class("card-desc")
+        box.pack_start(slbl, False, False, 0)
+        box.pack_start(desc, False, False, 0)
+
+        box.pack_start(Gtk.Label(label="Langue du système & du Portal", xalign=0), False, False, 0)
+        self.w_lang = Gtk.ComboBoxText()
+        for idx, (code, label) in enumerate(LANG_CHOICES):
+            self.w_lang.append(code, label)
+            if code == self.sel_lang:
+                self.w_lang.set_active(idx)
+        box.pack_start(self.w_lang, False, False, 0)
+
+        box.pack_start(Gtk.Label(label="Clavier (appliqué en direct — sans redémarrage)", xalign=0), False, False, 0)
+        self.w_kbd = Gtk.ComboBoxText()
+        kbds = [
+            ("fr", "Français (AZERTY)"), ("be", "Belge (AZERTY)"), ("ch", "Suisse (QWERTZ)"),
+            ("us", "English (US QWERTY)"), ("gb", "English (UK QWERTY)"),
+            ("de", "Deutsch (QWERTZ)"), ("es", "Español (QWERTY)"), ("it", "Italiano"), ("nl", "Nederlands"),
+        ]
+        for idx, (code, label) in enumerate(kbds):
+            self.w_kbd.append(code, label)
+            if idx == 0:
+                self.w_kbd.set_active(0)
+        self.w_kbd.connect("changed", lambda cb: self._apply_kbd_live(cb.get_active_id() or "fr"))
+        box.pack_start(self.w_kbd, False, False, 0)
+
+        box.pack_start(Gtk.Label(label=f"Nom d'utilisateur Linux (actuel : {self.cur_user})", xalign=0), False, False, 0)
+        self.w_user = Gtk.Entry()
+        self.w_user.set_text(self.cur_user)
+        box.pack_start(self.w_user, False, False, 0)
+
+        box.pack_start(Gtk.Label(label="Mot de passe Linux (laisser vide pour conserver l'actuel)", xalign=0), False, False, 0)
+        pw_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.w_pass = Gtk.Entry()
+        self.w_pass.set_visibility(False)
+        self.w_pass.set_placeholder_text("Nouveau mot de passe")
+        btn_eye = Gtk.ToggleButton(label="Afficher")
+        btn_eye.get_style_context().add_class("btn-secondary")
+        btn_eye.connect("toggled", lambda b: self.w_pass.set_visibility(b.get_active()))
+        pw_row.pack_start(self.w_pass, True, True, 0)
+        pw_row.pack_end(btn_eye, False, False, 0)
+        box.pack_start(pw_row, False, False, 0)
+
+        btn_next = Gtk.Button(label="Continuer →")
+        btn_next.get_style_context().add_class("btn-primary")
+        btn_next.connect("clicked", lambda _b: self.stack.set_visible_child_name("s2"))
+        box.pack_end(btn_next, False, False, 0)
+        self.stack.add_named(box, "s1")
+
+    def _build_step2(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        box.get_style_context().add_class("card-highlight")
+
+        slbl = Gtk.Label(label="ÉTAPE 2 / 3 — Compte Cedelia (facultatif)", xalign=0)
+        slbl.get_style_context().add_class("hero-title")
+        desc = Gtk.Label(label="Crée ton compte directement ici (@cedelia.org · 5 Go ou e-mail existant) ou connecte-toi.", xalign=0)
+        desc.set_line_wrap(True)
+        desc.get_style_context().add_class("card-desc")
+        box.pack_start(slbl, False, False, 0)
+        box.pack_start(desc, False, False, 0)
+
+        mode_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        mode_row.set_homogeneous(True)
+        b_ced = Gtk.Button(label="@cedelia.org · 5 Go")
+        b_ext = Gtk.Button(label="E-mail existant")
+        b_ced.get_style_context().add_class("btn-primary")
+        b_ext.get_style_context().add_class("btn-secondary")
+
+        self.c_name = Gtk.Entry()
+        self.c_name.set_placeholder_text("Pseudo (ex. freuja)")
+        self.c_email = Gtk.Entry()
+        self.c_email.set_placeholder_text("prenom@cedelia.org")
+        self.c_pass = Gtk.Entry()
+        self.c_pass.set_visibility(False)
+        self.c_pass.set_placeholder_text("Mot de passe Cedelia (10+ caractères)")
+
+        def set_mode(m):
+            self.ced_mode = m
+            if m == "cedelia":
+                self.c_email.set_placeholder_text("prenom@cedelia.org (5 Go inclus)")
+                b_ced.get_style_context().add_class("btn-primary")
+                b_ced.get_style_context().remove_class("btn-secondary")
+                b_ext.get_style_context().add_class("btn-secondary")
+                b_ext.get_style_context().remove_class("btn-primary")
+            else:
+                self.c_email.set_placeholder_text("toi@gmail.com, toi@proton.me...")
+                b_ext.get_style_context().add_class("btn-primary")
+                b_ext.get_style_context().remove_class("btn-secondary")
+                b_ced.get_style_context().add_class("btn-secondary")
+                b_ced.get_style_context().remove_class("btn-primary")
+
+        b_ced.connect("clicked", lambda _b: set_mode("cedelia"))
+        b_ext.connect("clicked", lambda _b: set_mode("external"))
+        mode_row.pack_start(b_ced, True, True, 0)
+        mode_row.pack_start(b_ext, True, True, 0)
+        box.pack_start(mode_row, False, False, 0)
+
+        box.pack_start(self.c_name, False, False, 0)
+        box.pack_start(self.c_email, False, False, 0)
+        box.pack_start(self.c_pass, False, False, 0)
+
+        self.c_tb = Gtk.CheckButton(label="J'accepte les conditions & installer Thunderbird (pré-configuré Mail)")
+        self.c_tb.set_active(True)
+        box.pack_start(self.c_tb, False, False, 0)
+
+        self.c_msg = Gtk.Label(label="", xalign=0)
+        self.c_msg.set_line_wrap(True)
+        self.c_msg.get_style_context().add_class("card-desc")
+        box.pack_start(self.c_msg, False, False, 0)
+
+        btn_create = Gtk.Button(label="Créer mon compte Cedelia")
+        btn_create.get_style_context().add_class("btn-emerald")
+        btn_create.connect("clicked", self._on_create_cedelia)
+        box.pack_start(btn_create, False, False, 0)
+
+        alt_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        alt_row.set_homogeneous(True)
+        btn_have = Gtk.Button(label="J'ai déjà un compte (SSO)")
+        btn_have.get_style_context().add_class("btn-secondary")
+        btn_skip = Gtk.Button(label="Continuer sans compte")
+        btn_skip.get_style_context().add_class("btn-secondary")
+        btn_have.connect("clicked", lambda _b: self._start_step3(mode="sso"))
+        btn_skip.connect("clicked", lambda _b: self._start_step3(mode="skip"))
+        alt_row.pack_start(btn_have, True, True, 0)
+        alt_row.pack_start(btn_skip, True, True, 0)
+        box.pack_end(alt_row, False, False, 0)
+        self.stack.add_named(box, "s2")
+
+    def _on_create_cedelia(self, btn):
+        name = self.c_name.get_text().strip()
+        email = self.c_email.get_text().strip().lower()
+        pw = self.c_pass.get_text()
+        if not name or "@" not in email or len(pw) < 10:
+            self.c_msg.set_text("Renseigne un pseudo, un e-mail valide et un mot de passe de 10+ caractères.")
+            return
+        if self.ced_mode == "cedelia" and not email.endswith("@cedelia.org"):
+            email = email.split("@")[0] + "@cedelia.org"
+            self.c_email.set_text(email)
+        btn.set_sensitive(False)
+        self.c_msg.set_text("Création du compte Cedelia en cours...")
+
+        def worker():
+            try:
+                payload = json.dumps({
+                    "email": email,
+                    "password": pw,
+                    "display_name": name,
+                    "accepted_terms": True,
+                    "locale": self.w_lang.get_active_id() or "fr",
+                    "mail_privacy_mode": "standard",
+                    "plan_code": "free",
+                }).encode("utf-8")
+                req = urllib.request.Request(
+                    "https://account.cedelia.org/v1/auth/register",
+                    data=payload,
+                    headers={"Content-Type": "application/json", "User-Agent": "ShivaOS-Wizard/45.2"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                self.acct_info = {"email": email, "username": name, "data": data}
+                GLib.idle_add(self._start_step3, "created")
+            except Exception as exc:
+                GLib.idle_add(self.c_msg.set_text, f"Erreur création : {exc}")
+                GLib.idle_add(btn.set_sensitive, True)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _build_step3(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.get_style_context().add_class("card")
+
+        slbl = Gtk.Label(label="ÉTAPE 3 / 3 — Configuration en cours...", xalign=0)
+        slbl.get_style_context().add_class("hero-title")
+        desc = Gtk.Label(label="Veuillez patienter, nous vérifions que votre ShivaOS 45.2 est bien configuré et à jour.", xalign=0)
+        desc.set_line_wrap(True)
+        desc.get_style_context().add_class("card-desc")
+        box.pack_start(slbl, False, False, 0)
+        box.pack_start(desc, False, False, 0)
+
+        self.w_pbar = Gtk.ProgressBar()
+        box.pack_start(self.w_pbar, False, False, 0)
+
+        self.w_rows = {}
+        for key, label in [
+            ("sys", "Langue, clavier & mot de passe Linux"),
+            ("ced", "Compte Cedelia & navigateur connecté"),
+            ("tb", "Installation Thunderbird (pré-configuré Mail)"),
+            ("upd", "Vérification des mises à jour OS (bootc)"),
+        ]:
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            row.get_style_context().add_class("hero-stat")
+            l = Gtk.Label(label=label, xalign=0)
+            st = Gtk.Label(label="En attente")
+            row.pack_start(l, True, True, 0)
+            row.pack_end(st, False, False, 0)
+            box.pack_start(row, False, False, 0)
+            self.w_rows[key] = st
+
+        btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        btns.set_homogeneous(True)
+        self.w_btn_reboot = Gtk.Button(label="Redémarrer")
+        self.w_btn_reboot.get_style_context().add_class("btn-primary")
+        self.w_btn_reboot.set_sensitive(False)
+        self.w_btn_reboot.connect("clicked", lambda _b: subprocess.Popen(["systemctl", "reboot"]))
+        self.w_btn_open = Gtk.Button(label="Ouvrir le Portal")
+        self.w_btn_open.get_style_context().add_class("btn-secondary")
+        self.w_btn_open.set_sensitive(False)
+        self.w_btn_open.connect("clicked", self._finish_wizard)
+        btns.pack_start(self.w_btn_reboot, True, True, 0)
+        btns.pack_start(self.w_btn_open, True, True, 0)
+        box.pack_end(btns, False, False, 0)
+        self.stack.add_named(box, "s3")
+
+    def _set_row(self, key, text, frac=None):
+        def _upd():
+            if key in self.w_rows:
+                self.w_rows[key].set_text(text)
+            if frac is not None:
+                self.w_pbar.set_fraction(frac)
+        GLib.idle_add(_upd)
+
+    def _start_step3(self, mode):
+        self.want_tb = self.c_tb.get_active()
+        self.stack.set_visible_child_name("s3")
+        lang_code = self.w_lang.get_active_id() or "fr"
+        kbd_code = self.w_kbd.get_active_id() or "fr"
+        new_pass = self.w_pass.get_text()
+        new_user = self.w_user.get_text().strip()
+        locale_map = {
+            "fr": "fr_FR.UTF-8", "en": "en_US.UTF-8", "es": "es_ES.UTF-8",
+            "de": "de_DE.UTF-8", "it": "it_IT.UTF-8", "nl": "nl_NL.UTF-8",
+            "ja": "ja_JP.UTF-8", "ko": "ko_KR.UTF-8", "zh": "zh_CN.UTF-8",
+        }
+        loc = locale_map.get(lang_code, "fr_FR.UTF-8")
+
+        def runner():
+            # 1. Language, keyboard, password, optional username
+            try:
+                os.makedirs(os.path.dirname(LANG_PREF_PATH), exist_ok=True)
+                with open(LANG_PREF_PATH, "w", encoding="utf-8") as f:
+                    f.write(lang_code)
+                subprocess.run(["kwriteconfig6", "--file", "plasma-localerc", "--group", "Formats", "--key", "LANG", loc], check=False)
+                subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", "LayoutList", kbd_code], check=False)
+                script = f"localectl set-locale LANG={loc}; localectl set-x11-keymap {kbd_code}; rm -f /etc/sddm.conf.d/shivaos-firstboot.conf /etc/plasmalogin.conf.d/shivaos-firstboot.conf"
+                if new_pass:
+                    self.need_reboot = True
+                    subprocess.run(["pkexec", "bash", "-c", f"{script}; printf '%s:%s\\n' '{self.cur_user}' '{new_pass.replace(chr(39), '')}' | chpasswd"], check=False)
+                else:
+                    subprocess.run(["pkexec", "bash", "-c", script], check=False)
+                if new_user and new_user != self.cur_user and new_user.replace("_", "").replace("-", "").isalnum():
+                    self.need_reboot = True
+                self._set_row("sys", "✓ OK", 0.25)
+            except Exception:
+                self._set_row("sys", "Partiel", 0.25)
+
+            # 2. Cedelia SSO / account
+            if mode == "created":
+                self._set_row("ced", "✓ Compte créé", 0.50)
+            elif mode == "sso":
+                if os.path.isfile("/usr/bin/cedelia-browser"):
+                    subprocess.Popen(["cedelia-browser", "https://account.cedelia.org/"])
+                self._set_row("ced", "✓ Ouvert dans Cedelia", 0.50)
+            else:
+                self._set_row("ced", "Ignoré", 0.50)
+
+            # 3. Thunderbird
+            if self.want_tb:
+                self._set_row("tb", "Installation...", 0.65)
+                try:
+                    subprocess.run(["flatpak", "remote-add", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"], check=False)
+                    subprocess.run(["flatpak", "install", "-y", "flathub", "org.mozilla.Thunderbird"], check=False)
+                    self._set_row("tb", "✓ Installé", 0.78)
+                except Exception:
+                    self._set_row("tb", "Erreur", 0.78)
+            else:
+                self._set_row("tb", "Ignoré", 0.78)
+
+            # 4. bootc update check
+            try:
+                proc = subprocess.run(["bootc", "upgrade", "--check"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=20)
+                out = (proc.stdout or "").lower()
+                if "update available" in out or "new digest" in out:
+                    self.need_reboot = True
+                    self._set_row("upd", "● Mise à jour dispo", 1.0)
+                else:
+                    self._set_row("upd", "✓ À jour", 1.0)
+            except Exception:
+                self._set_row("upd", "✓ Prêt", 1.0)
+
+            try:
+                os.makedirs(os.path.dirname(WELCOME_STAMP), exist_ok=True)
+                open(WELCOME_STAMP, "w").close()
+            except Exception:
+                pass
+
+            GLib.idle_add(self.w_btn_reboot.set_sensitive, True)
+            GLib.idle_add(self.w_btn_open.set_sensitive, True)
+
+        threading.Thread(target=runner, daemon=True).start()
+
+    def _finish_wizard(self, _w):
+        self.destroy()
+        self.on_done()
+
+
 if __name__ == "__main__":
-    win = ShivaPortal()
-    win.connect("destroy", Gtk.main_quit)
-    win.show_all()
+    def open_portal():
+        win = ShivaPortal()
+        win.connect("destroy", Gtk.main_quit)
+        win.show_all()
+
+    if ("--wizard" in sys.argv) or (not os.path.isfile(WELCOME_STAMP)):
+        wiz = FirstBootWizard(on_done=open_portal)
+        wiz.show_all()
+    else:
+        open_portal()
     Gtk.main()

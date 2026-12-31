@@ -778,19 +778,26 @@ class ShivaPortal(Gtk.Window):
             ("Authenticator", "https://authenticator.cedelia.org/"),
             ("Account SSO", "https://account.cedelia.org/"),
         ]
+        def launch_cedelia_app(url):
+            if os.path.isfile("/usr/bin/cedelia-browser") or os.path.isdir("/usr/lib64/cedelia-browser"):
+                subprocess.Popen(["cedelia-browser", f"--app={url}", "--ozone-platform-hint=auto"])
+            else:
+                subprocess.Popen(["xdg-open", url])
+
         for idx, (label, url) in enumerate(services):
             b = Gtk.Button(label=label)
             b.get_style_context().add_class("btn-primary" if label in ("Search", "Mail", "Cloud") else "btn-secondary")
-            b.connect("clicked", lambda _b, u=url: subprocess.Popen(["xdg-open", u]))
+            b.connect("clicked", lambda _b, u=url: launch_cedelia_app(u))
             grid.attach(b, idx % 2, idx // 2, 1, 1)
         box.pack_start(grid, False, False, 4)
 
         mail_info = Gtk.Label(
-            label="Cedelia Mail — Thunderbird / IMAP & SMTP (TLS) :\n"
-                  "• IMAP : mail.cedelia.org:993 (SSL/TLS)\n"
-                  "• SMTP : mail.cedelia.org:587 (STARTTLS)\n"
+            label="Intégration native Linux / KDE (Thunderbird / Kontact) :\n"
+                  "• Mail : IMAP mail.cedelia.org:993 (TLS) / SMTP :587 (STARTTLS)\n"
                   "• Autoconfig : autoconfig.cedelia.org/mail/config-v1.1.xml\n"
-                  "• Login : email + app password (account.cedelia.org)",
+                  "• CalDAV : https://calendar.cedelia.org/caldav/\n"
+                  "• CardDAV : https://contacts.cedelia.org/carddav/\n"
+                  "• Cloud : mode --app chiffré AES-GCM (zero-knowledge)",
             xalign=0,
         )
         mail_info.set_line_wrap(True)

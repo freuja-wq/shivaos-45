@@ -45,18 +45,23 @@ RUN mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications \
     && curl -fsSL https://account.cedelia.org/portal/static/logo.svg \
          -o /usr/share/icons/hicolor/scalable/apps/cedelia-suite.svg || true \
     && printf '%s\n' \
-      'cedelia-mail|Cedelia Mail|https://mail.cedelia.org/|Network;Email;' \
-      'cedelia-cloud|Cedelia Cloud|https://cloud.cedelia.org/|Network;FileTransfer;' \
-      'cedelia-pass|Cedelia Pass|https://pass.cedelia.org/|Utility;Security;' \
-      'cedelia-alias|Cedelia Alias|https://alias.cedelia.org/|Network;Email;' \
-      'cedelia-authenticator|Cedelia Authenticator|https://authenticator.cedelia.org/|Utility;Security;' \
-      'cedelia-calendar|Cedelia Calendar|https://calendar.cedelia.org/|Office;Calendar;' \
-      'cedelia-contacts|Cedelia Contacts|https://contacts.cedelia.org/|Office;ContactManagement;' \
-      'cedelia-maps|Cedelia Maps|https://maps.cedelia.org/|Network;Geography;' \
+      'cedelia-mail|Cedelia Mail|https://mail.cedelia.org/|CedeliaSuite;' \
+      'cedelia-cloud|Cedelia Cloud|https://cloud.cedelia.org/|CedeliaSuite;' \
+      'cedelia-pass|Cedelia Pass|https://pass.cedelia.org/|CedeliaSuite;' \
+      'cedelia-alias|Cedelia Alias|https://alias.cedelia.org/|CedeliaSuite;' \
+      'cedelia-authenticator|Cedelia Authenticator|https://authenticator.cedelia.org/|CedeliaSuite;' \
+      'cedelia-calendar|Cedelia Calendar|https://calendar.cedelia.org/|CedeliaSuite;' \
+      'cedelia-contacts|Cedelia Contacts|https://contacts.cedelia.org/|CedeliaSuite;' \
+      'cedelia-maps|Cedelia Maps|https://maps.cedelia.org/|CedeliaSuite;' \
       | while IFS='|' read -r id name url cats; do \
           printf '[Desktop Entry]\nName=%s\nExec=cedelia-browser --app=%s --ozone-platform-hint=auto\nIcon=cedelia-suite\nType=Application\nTerminal=false\nCategories=%s\nStartupWMClass=%s\n' \
             "$name" "$url" "$cats" "$id" > "/usr/share/applications/${id}.desktop"; \
         done \
+    && mkdir -p /usr/share/desktop-directories /etc/xdg/menus/applications-merged \
+    && printf '[Desktop Entry]\nType=Directory\nName=Suite Cedelia\nComment=Applications natives Cedelia\nIcon=cedelia-suite\n' \
+         > /usr/share/desktop-directories/cedelia-suite.directory \
+    && printf '<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">\n<Menu>\n  <Name>Applications</Name>\n  <Menu>\n    <Name>Suite Cedelia</Name>\n    <Directory>cedelia-suite.directory</Directory>\n    <Include>\n      <Category>CedeliaSuite</Category>\n    </Include>\n  </Menu>\n</Menu>\n' \
+         > /etc/xdg/menus/applications-merged/cedelia-suite.menu \
     && gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
 # Cedelia Bridge v0.2 — WebDAV local (127.0.0.1:4242) + AES-256-GCM en RAM + KWallet/Secret Service

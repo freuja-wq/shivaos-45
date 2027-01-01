@@ -1291,24 +1291,34 @@ class ShivaPortal(Gtk.Window):
 
     def on_battlenet(self, _w):
         d3d_dir = os.path.expanduser("~/.local/share/lutris/runtime/d3d_extras")
-        if os.path.isdir(d3d_dir) and os.listdir(d3d_dir):
+        if os.path.isdir(os.path.join(d3d_dir, "v2", "x64")) or (os.path.isdir(d3d_dir) and any(os.path.isdir(os.path.join(d3d_dir, x)) for x in os.listdir(d3d_dir))):
             subprocess.Popen(["lutris", "lutris:install/battlenet"])
             self.set_status("Battle.net -> Lutris")
             return
+        py_dl = (
+            "import io, json, os, tarfile, urllib.request\n"
+            "fallback = 'https://github.com/lutris/d3d_extras/releases/download/v2/v2.tar.xz'\n"
+            "url = fallback\n"
+            "try:\n"
+            "    req = urllib.request.Request('https://api.github.com/repos/lutris/d3d_extras/releases/latest', headers={'User-Agent': 'ShivaOS-Portal'})\n"
+            "    meta = json.loads(urllib.request.urlopen(req, timeout=15).read())\n"
+            "    url = next((a['browser_download_url'] for a in meta.get('assets', []) if a.get('name', '').endswith('.tar.xz')), fallback)\n"
+            "except Exception:\n"
+            "    pass\n"
+            "dst = os.path.expanduser('~/.local/share/lutris/runtime/d3d_extras')\n"
+            "os.makedirs(dst, exist_ok=True)\n"
+            "print('Telechargement:', url, flush=True)\n"
+            "data = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'ShivaOS-Portal'}), timeout=120).read()\n"
+            "with tarfile.open(fileobj=io.BytesIO(data), mode='r:*') as tf:\n"
+            "    tf.extractall(dst)\n"
+            "print('D3D Extras installe dans', dst, flush=True)\n"
+        )
         cmd = [
             "bash", "-c",
-            "echo 'Verification du runtime Lutris D3D Extras...' && "
-            "python3 -c 'import json, os, tarfile, urllib.request, io; "
-            "meta=json.loads(urllib.request.urlopen(\"https://lutris.net/api/runtimes/d3d_extras\", timeout=20).read()); "
-            "url=meta.get(\"url\",\"\"); "
-            "dst=os.path.expanduser(\"~/.local/share/lutris/runtime/d3d_extras\"); "
-            "os.makedirs(dst, exist_ok=True); "
-            "assert url, \"URL D3D Extras introuvable\"; "
-            "print(\"Telechargement:\", url); "
-            "data=urllib.request.urlopen(url, timeout=120).read(); "
-            "tf=tarfile.open(fileobj=io.BytesIO(data), mode=\"r:*\"); "
-            "tf.extractall(dst); print(\"D3D Extras installe dans\", dst)' && "
-            "nohup lutris lutris:install/battlenet >/dev/null 2>&1 &",
+            "set -e\n"
+            "echo 'Verification du runtime Lutris D3D Extras...'\n"
+            "python3 - <<'PY'\n" + py_dl + "PY\n"
+            "nohup lutris lutris:install/battlenet >/dev/null 2>&1 &\n",
         ]
         self.run_bg("Battle.net (D3D Extras)", cmd, "D3D Extras pret — Battle.net lance !", "Ouvre Lutris > Preferences > Mises a jour > D3D Extras")
 

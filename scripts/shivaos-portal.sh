@@ -1193,21 +1193,150 @@ class ShivaPortal(Gtk.Window):
     def on_install_brave(self, _w):
         self.install_flatpak("com.brave.Browser", "Brave")
 
+    def open_flatpak_checklist(self, title, subtitle, items, show_lutris_note=False):
+        dlg = Gtk.Dialog(title=title, transient_for=self, flags=0)
+        dlg.set_default_size(580, 560)
+        box = dlg.get_content_area()
+        box.set_spacing(10)
+        box.set_margin_top(16)
+        box.set_margin_bottom(14)
+        box.set_margin_start(18)
+        box.set_margin_end(18)
+
+        hdr = Gtk.Label(label="Choisis ce que tu veux installer", xalign=0)
+        hdr.get_style_context().add_class("hero-title")
+        sub = Gtk.Label(label=subtitle, xalign=0)
+        sub.set_line_wrap(True)
+        sub.get_style_context().add_class("card-desc")
+        box.pack_start(hdr, False, False, 0)
+        box.pack_start(sub, False, False, 0)
+
+        sc = Gtk.ScrolledWindow()
+        sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sc.set_min_content_height(320)
+        list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        sc.add(list_box)
+        box.pack_start(sc, True, True, 2)
+
+        checks = []
+        install_btn = Gtk.Button(label="Installer la sélection (0)")
+        install_btn.get_style_context().add_class("btn-primary")
+
+        def update_count(*_a):
+            n = sum(1 for _aid, _lbl, cb in checks if cb.get_active() and cb.get_sensitive())
+            install_btn.set_label(f"Installer la sélection ({n})")
+            install_btn.set_sensitive(n > 0)
+
+        for app_id, label, desc, default_on in items:
+            already = app_id in self.installed
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            row.get_style_context().add_class("card")
+            cb = Gtk.CheckButton()
+            cb.set_active(True if already else default_on)
+            cb.set_sensitive(not already)
+            cb.connect("toggled", update_count)
+            tbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            t1 = Gtk.Label(label=label, xalign=0)
+            t1.get_style_context().add_class("card-title")
+            t2 = Gtk.Label(label=desc, xalign=0)
+            t2.set_line_wrap(True)
+            t2.get_style_context().add_class("card-desc")
+            tbox.pack_start(t1, False, False, 0)
+            tbox.pack_start(t2, False, False, 0)
+            pill = Gtk.Label(label="● Installé" if already else "Optionnel")
+            pill.get_style_context().add_class("pill-ok" if already else "chip")
+            row.pack_start(cb, False, False, 0)
+            row.pack_start(tbox, True, True, 0)
+            row.pack_start(pill, False, False, 0)
+            list_box.pack_start(row, False, False, 0)
+            checks.append((app_id, label, cb))
+
+        if show_lutris_note:
+            lrow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            lrow.get_style_context().add_class("card")
+            lcb = Gtk.CheckButton()
+            lcb.set_active(True)
+            lcb.set_sensitive(False)
+            ltbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            lt1 = Gtk.Label(label="Lutris", xalign=0)
+            lt1.get_style_context().add_class("card-title")
+            lt2 = Gtk.Label(label="EA App, Ubisoft Connect, Battle.net & GOG", xalign=0)
+            lt2.get_style_context().add_class("card-desc")
+            ltbox.pack_start(lt1, False, False, 0)
+            ltbox.pack_start(lt2, False, False, 0)
+            lpill = Gtk.Label(label="● Préinstallé")
+            lpill.get_style_context().add_class("pill-ok")
+            lrow.pack_start(lcb, False, False, 0)
+            lrow.pack_start(ltbox, True, True, 0)
+            lrow.pack_start(lpill, False, False, 0)
+            list_box.pack_start(lrow, False, False, 0)
+
+        act = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        b_all = Gtk.Button(label="Tout cocher")
+        b_all.get_style_context().add_class("btn-secondary")
+        b_all.connect("clicked", lambda _b: [cb.set_active(True) for _aid, _lbl, cb in checks if cb.get_sensitive()])
+        b_none = Gtk.Button(label="Tout décocher")
+        b_none.get_style_context().add_class("btn-secondary")
+        b_none.connect("clicked", lambda _b: [cb.set_active(False) for _aid, _lbl, cb in checks if cb.get_sensitive()])
+
+        def do_install(_b):
+            selected = [aid for aid, _lbl, cb in checks if cb.get_active() and cb.get_sensitive()]
+            if not selected:
+                return
+            dlg.destroy()
+            cmd = [
+                "bash", "-c",
+                "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
+                "flatpak install -y flathub " + " ".join(selected),
+            ]
+            self.run_bg(title, cmd, f"{len(selected)} application(s) installée(s) !", "Erreur")
+
+        install_btn.connect("clicked", do_install)
+        act.pack_start(b_all, False, False, 0)
+        act.pack_start(b_none, False, False, 0)
+        act.pack_end(install_btn, False, False, 0)
+        box.pack_start(act, False, False, 4)
+
+        foot = Gtk.Label(label="Installation via Flatpak (Flathub) · Progression visible en direct", xalign=0)
+        foot.get_style_context().add_class("card-desc")
+        box.pack_start(foot, False, False, 0)
+
+        update_count()
+        dlg.show_all()
+        dlg.run()
+        dlg.destroy()
+
     def on_install_gaming(self, _w):
-        cmd = [
-            "bash", "-c",
-            "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
-            "flatpak install -y flathub " + " ".join(GAMING_FLATPAKS),
+        items = [
+            ("com.heroicgameslauncher.hgl", "Heroic Games Launcher", "Epic Games, GOG & Amazon Prime Gaming", False),
+            ("com.usebottles.bottles", "Bottles", "Launchers & applications Windows", False),
+            ("org.prismlauncher.PrismLauncher", "Prism Launcher", "Minecraft Java & modpacks", False),
+            ("org.libretro.RetroArch", "RetroArch", "Émulation rétro (SNES, PS1, N64...)", False),
+            ("io.itch.itch", "itch.io", "Catalogue de jeux indépendants", False),
+            ("net.davidotek.pupgui2", "ProtonUp-Qt", "Gérer GE-Proton & Wine-GE", False),
+            ("org.openrgb.OpenRGB", "OpenRGB", "Contrôle RGB (clavier, souris, ventilateurs)", False),
+            ("dev.vencord.Vesktop", "Vesktop", "Discord moderne optimisé Wayland", False),
         ]
-        self.run_bg(self.t["c1_t"], cmd, f"{self.t['c1_t']} OK!", "Error")
+        self.open_flatpak_checklist(
+            "ShivaOS Portal — Launchers de jeux",
+            "Aucune installation automatique : coche uniquement les applis souhaitées.",
+            items,
+            show_lutris_note=True,
+        )
 
     def on_install_streaming(self, _w):
-        cmd = [
-            "bash", "-c",
-            "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && "
-            "flatpak install -y flathub " + " ".join(STREAMING_FLATPAKS),
+        items = [
+            ("com.obsproject.Studio", "OBS Studio", "Capture, enregistrement & stream", False),
+            ("dev.vencord.Vesktop", "Vesktop", "Discord moderne optimisé Wayland", False),
+            ("com.moonlight_stream.Moonlight", "Moonlight", "Streaming PC vers TV / PC portable", False),
+            ("io.github.streetpea.Chiaki4deck", "Chiaki-ng", "PlayStation Remote Play (PS4 / PS5)", False),
         ]
-        self.run_bg(self.t["c2_t"], cmd, f"{self.t['c2_t']} OK!", "Error")
+        self.open_flatpak_checklist(
+            "ShivaOS Portal — Streaming & Live",
+            "Aucune installation automatique : coche uniquement les applis souhaitées.",
+            items,
+            show_lutris_note=False,
+        )
 
     def on_cedelia_suite(self, _w):
         dlg = Gtk.Dialog(title="Suite Cedelia 1.0 — Sponsor ShivaOS", transient_for=self, flags=0)

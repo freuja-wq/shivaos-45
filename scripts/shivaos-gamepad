@@ -238,6 +238,34 @@ combobox button {
     border-radius: 8px;
     padding: 6px 10px;
 }
+menu,
+popover,
+combobox window menu {
+    background-color: #171a20;
+    background-image: none;
+    border: 1px solid #303642;
+    color: #f3f2ee;
+    padding: 4px;
+}
+menu menuitem,
+menu menuitem label {
+    background-color: transparent;
+    background-image: none;
+    color: #f3f2ee;
+    padding: 5px 8px;
+    border-radius: 6px;
+}
+menu menuitem:hover,
+menu menuitem:selected,
+menu menuitem:hover label {
+    background-color: #ff4f1f;
+    background-image: none;
+    color: #ffffff;
+}
+menu arrow {
+    background-color: #171a20;
+    color: #d6dae0;
+}
 progressbar trough {
     background-color: #232832;
     border-radius: 6px;
@@ -316,8 +344,13 @@ class StickRadar(Gtk.DrawingArea):
         cr.arc(cx, cy, r * 0.12, 0, 2 * math.pi)
         cr.stroke()
 
-        px = cx + self.x * (r - 6.0)
-        py = cy + self.y * (r - 6.0)
+        dx, dy = self.x, self.y
+        mag = math.hypot(dx, dy)
+        if mag > 1.0:
+            dx /= mag
+            dy /= mag
+        px = cx + dx * (r - 6.0)
+        py = cy + dy * (r - 6.0)
         cr.set_source_rgba(1.0, 0.31, 0.12, 0.30)
         cr.arc(px, py, 10.0, 0, 2 * math.pi)
         cr.fill()

@@ -916,6 +916,10 @@ class ShivaPortal(Gtk.Window):
         )
 
     def on_controllers(self, _w):
+        if os.path.isfile("/usr/bin/shivaos-gamepad"):
+            subprocess.Popen(["/usr/bin/shivaos-gamepad"], stderr=subprocess.DEVNULL)
+            self.set_status("ShivaOS Gamepad ouvert")
+            return
         checks = []
         for pkg in ("steam-devices", "game-devices-udev", "kmod-xone", "bluez"):
             rc = subprocess.call(["rpm", "-q", pkg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -67,13 +67,15 @@ RUN mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/shivaos/cedelia-a
 # Cedelia Bridge v0.2 — WebDAV local (127.0.0.1:4242) + AES-256-GCM en RAM (active uniquement si Cloud est active dans Portal)
 COPY scripts/shivaos-monitor /usr/bin/shivaos-monitor
 COPY configs/shivaos-monitor.desktop /usr/share/applications/shivaos-monitor.desktop
+COPY scripts/shivaos-gamepad /usr/bin/shivaos-gamepad
+COPY configs/shivaos-gamepad.desktop /usr/share/applications/shivaos-gamepad.desktop
 COPY scripts/cedelia-bridge.py /usr/bin/cedelia-bridge
 COPY configs/cedelia-bridge.service /usr/lib/systemd/user/cedelia-bridge.service
 COPY configs/cedelia-cloud-dolphin.desktop /usr/share/shivaos/cedelia-apps/cedelia-cloud-dolphin.desktop
 RUN dnf5 -y install libsecret python3-cryptography \
     && dnf5 clean all \
-    && chmod 0755 /usr/bin/cedelia-bridge /usr/bin/shivaos-monitor \
-    && chmod 0644 /usr/lib/systemd/user/cedelia-bridge.service /usr/share/shivaos/cedelia-apps/cedelia-cloud-dolphin.desktop /usr/share/applications/shivaos-monitor.desktop
+    && chmod 0755 /usr/bin/cedelia-bridge /usr/bin/shivaos-monitor /usr/bin/shivaos-gamepad \
+    && chmod 0644 /usr/lib/systemd/user/cedelia-bridge.service /usr/share/shivaos/cedelia-apps/cedelia-cloud-dolphin.desktop /usr/share/applications/shivaos-monitor.desktop /usr/share/applications/shivaos-gamepad.desktop
 
 # Navigateur par défaut système (XDG / KDE Plasma 6)
 RUN mkdir -p /etc/xdg \

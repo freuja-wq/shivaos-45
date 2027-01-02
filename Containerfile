@@ -40,8 +40,8 @@ RUN curl -fsSL https://updates.cedelia.org/rpm/cedelia-browser.repo \
     && stat -c 'CHROME_SANDBOX=%a %U:%G %n' /usr/lib64/cedelia-browser/chrome-sandbox \
     && dnf5 clean all
 
-# Lanceurs natifs Suite Cedelia 1.0 (fenêtres dédiées --app + Wayland/KDE auto, sans --no-sandbox)
-RUN mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications \
+# Lanceurs natifs Suite Cedelia 1.0 (OPTIONNELS par application via ShivaOS Portal — desactives par defaut)
+RUN mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/shivaos/cedelia-apps \
     && curl -fsSL https://account.cedelia.org/portal/static/logo.svg \
          -o /usr/share/icons/hicolor/scalable/apps/cedelia-suite.svg || true \
     && printf '%s\n' \
@@ -55,7 +55,7 @@ RUN mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications \
       'cedelia-maps|Cedelia Maps|https://maps.cedelia.org/|CedeliaSuite;' \
       | while IFS='|' read -r id name url cats; do \
           printf '[Desktop Entry]\nName=%s\nExec=cedelia-browser --app=%s --ozone-platform-hint=auto\nIcon=cedelia-suite\nType=Application\nTerminal=false\nCategories=%s\nStartupWMClass=%s\n' \
-            "$name" "$url" "$cats" "$id" > "/usr/share/applications/${id}.desktop"; \
+            "$name" "$url" "$cats" "$id" > "/usr/share/shivaos/cedelia-apps/${id}.desktop"; \
         done \
     && mkdir -p /usr/share/desktop-directories /etc/xdg/menus/applications-merged \
     && printf '[Desktop Entry]\nType=Directory\nName=Suite Cedelia\nComment=Applications natives Cedelia\nIcon=cedelia-suite\n' \
@@ -64,17 +64,16 @@ RUN mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications \
          > /etc/xdg/menus/applications-merged/cedelia-suite.menu \
     && gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
-# Cedelia Bridge v0.2 — WebDAV local (127.0.0.1:4242) + AES-256-GCM en RAM + KWallet/Secret Service
+# Cedelia Bridge v0.2 — WebDAV local (127.0.0.1:4242) + AES-256-GCM en RAM (active uniquement si Cloud est active dans Portal)
 COPY scripts/shivaos-monitor /usr/bin/shivaos-monitor
 COPY configs/shivaos-monitor.desktop /usr/share/applications/shivaos-monitor.desktop
 COPY scripts/cedelia-bridge.py /usr/bin/cedelia-bridge
 COPY configs/cedelia-bridge.service /usr/lib/systemd/user/cedelia-bridge.service
-COPY configs/cedelia-cloud-dolphin.desktop /usr/share/applications/cedelia-cloud-dolphin.desktop
+COPY configs/cedelia-cloud-dolphin.desktop /usr/share/shivaos/cedelia-apps/cedelia-cloud-dolphin.desktop
 RUN dnf5 -y install libsecret python3-cryptography \
     && dnf5 clean all \
     && chmod 0755 /usr/bin/cedelia-bridge /usr/bin/shivaos-monitor \
-    && chmod 0644 /usr/lib/systemd/user/cedelia-bridge.service /usr/share/applications/cedelia-cloud-dolphin.desktop /usr/share/applications/shivaos-monitor.desktop \
-    && systemctl --global enable cedelia-bridge.service || true
+    && chmod 0644 /usr/lib/systemd/user/cedelia-bridge.service /usr/share/shivaos/cedelia-apps/cedelia-cloud-dolphin.desktop /usr/share/applications/shivaos-monitor.desktop
 
 # Navigateur par défaut système (XDG / KDE Plasma 6)
 RUN mkdir -p /etc/xdg \

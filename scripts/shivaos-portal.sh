@@ -1223,37 +1223,95 @@ class ShivaPortal(Gtk.Window):
                 head.pack_start(Gtk.Image.new_from_pixbuf(px), False, False, 0)
             except Exception:
                 pass
-        intro = Gtk.Label(label="Suite Cedelia 1.0 — cedelia.org (vert, rapide, sans IA)", xalign=0)
+        intro = Gtk.Label(label="Suite Cedelia (optionnelle — active uniquement ce que tu utilises)", xalign=0)
         intro.get_style_context().add_class("card-title")
         head.pack_start(intro, True, True, 0)
         box.pack_start(head, False, False, 0)
 
-        grid = Gtk.Grid(column_spacing=8, row_spacing=8)
-        grid.set_column_homogeneous(True)
+        apps_src = "/usr/share/shivaos/cedelia-apps"
+        apps_dst = os.path.expanduser("~/.local/share/applications")
+        os.makedirs(apps_dst, exist_ok=True)
+
         services = [
-            ("Search", "https://cedelia.org/"),
-            ("Maps", "https://maps.cedelia.org/"),
-            ("Mail", "https://mail.cedelia.org/"),
-            ("Cloud", "https://cloud.cedelia.org/"),
-            ("Pass", "https://pass.cedelia.org/"),
-            ("Alias", "https://alias.cedelia.org/"),
-            ("Calendar", "https://calendar.cedelia.org/"),
-            ("Contacts", "https://contacts.cedelia.org/"),
-            ("Authenticator", "https://authenticator.cedelia.org/"),
-            ("Account SSO", "https://account.cedelia.org/"),
+            ("cedelia-mail", "Mail", "https://mail.cedelia.org/"),
+            ("cedelia-cloud", "Cloud (+ Dolphin Bridge)", "https://cloud.cedelia.org/"),
+            ("cedelia-pass", "Pass", "https://pass.cedelia.org/"),
+            ("cedelia-alias", "Alias", "https://alias.cedelia.org/"),
+            ("cedelia-authenticator", "Authenticator", "https://authenticator.cedelia.org/"),
+            ("cedelia-calendar", "Calendar", "https://calendar.cedelia.org/"),
+            ("cedelia-contacts", "Contacts", "https://contacts.cedelia.org/"),
+            ("cedelia-maps", "Maps", "https://maps.cedelia.org/"),
         ]
+
         def launch_cedelia_app(url):
             if os.path.isfile("/usr/bin/cedelia-browser") or os.path.isdir("/usr/lib64/cedelia-browser"):
                 subprocess.Popen(["cedelia-browser", f"--app={url}", "--ozone-platform-hint=auto"])
             else:
                 subprocess.Popen(["xdg-open", url])
 
-        for idx, (label, url) in enumerate(services):
-            b = Gtk.Button(label=label)
-            b.get_style_context().add_class("btn-primary" if label in ("Search", "Mail", "Cloud") else "btn-secondary")
-            b.connect("clicked", lambda _b, u=url: launch_cedelia_app(u))
-            grid.attach(b, idx % 2, idx // 2, 1, 1)
-        box.pack_start(grid, False, False, 4)
+        def refresh_kde_menu():
+            subprocess.Popen(["bash", "-c", "update-desktop-database ~/.local/share/applications 2>/dev/null || true; kbuildsycoca6 --noincremental 2>/dev/null || true"])
+
+        def is_app_enabled(app_id):
+            return os.path.isfile(os.path.join(apps_dst, f"{app_id}.desktop"))
+
+        def set_app_enabled(app_id, enabled):
+            src = os.path.join(apps_src, f"{app_id}.desktop")
+            dst = os.path.join(apps_dst, f"{app_id}.desktop")
+            if enabled:
+                if os.path.isfile(src):
+                    with open(src, "rb") as sf, open(dst, "wb") as df:
+                        df.write(sf.read())
+                if app_id == "cedelia-cloud":
+                    dsrc = os.path.join(apps_src, "cedelia-cloud-dolphin.desktop")
+                    ddst = os.path.join(apps_dst, "cedelia-cloud-dolphin.desktop")
+                    if os.path.isfile(dsrc):
+                        with open(dsrc, "rb") as sf, open(ddst, "wb") as df:
+                            df.write(sf.read())
+                    subprocess.Popen(["systemctl", "--user", "enable", "--now", "cedelia-bridge.service"])
+            else:
+                if os.path.exists(dst):
+                    os.remove(dst)
+                if app_id == "cedelia-cloud":
+                    ddst = os.path.join(apps_dst, "cedelia-cloud-dolphin.desktop")
+                    if os.path.exists(ddst):
+                        os.remove(ddst)
+                    subprocess.Popen(["systemctl", "--user", "disable", "--now", "cedelia-bridge.service"])
+            refresh_kde_menu()
+
+        switches = []
+        list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        for app_id, label, url in services:
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            lbl = Gtk.Label(label=label, xalign=0)
+            lbl.set_hexpand(True)
+            sw = Gtk.Switch()
+            sw.set_active(is_app_enabled(app_id))
+            sw.connect("notify::active", lambda w, _p, aid=app_id, lb=label: (set_app_enabled(aid, w.get_active()), self.set_status(f"Cedelia {lb} {'activé dans le menu' if w.get_active() else 'masqué'}")))
+            switches.append((app_id, sw))
+            open_btn = Gtk.Button(label="Ouvrir")
+            open_btn.get_style_context().add_class("btn-secondary")
+            open_btn.connect("clicked", lambda _b, u=url: launch_cedelia_app(u))
+            row.pack_start(lbl, True, True, 0)
+            row.pack_start(sw, False, False, 0)
+            row.pack_start(open_btn, False, False, 0)
+            list_box.pack_start(row, False, False, 0)
+        box.pack_start(list_box, False, False, 4)
+
+        bulk_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        b_all_on = Gtk.Button(label="Tout activer")
+        b_all_on.get_style_context().add_class("btn-primary")
+        b_all_on.connect("clicked", lambda _b: [sw.set_active(True) for _aid, sw in switches])
+        b_all_off = Gtk.Button(label="Tout masquer")
+        b_all_off.get_style_context().add_class("btn-secondary")
+        b_all_off.connect("clicked", lambda _b: [sw.set_active(False) for _aid, sw in switches])
+        b_sso = Gtk.Button(label="Account SSO")
+        b_sso.get_style_context().add_class("btn-secondary")
+        b_sso.connect("clicked", lambda _b: launch_cedelia_app("https://account.cedelia.org/"))
+        bulk_row.pack_start(b_all_on, False, False, 0)
+        bulk_row.pack_start(b_all_off, False, False, 0)
+        bulk_row.pack_start(b_sso, False, False, 0)
+        box.pack_start(bulk_row, False, False, 4)
 
         mail_info = Gtk.Label(
             label="Intégration native Linux / KDE (Thunderbird / Kontact) :\n"
